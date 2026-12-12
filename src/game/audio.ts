@@ -162,6 +162,12 @@ let bgmSectionPlaylist: number[] = [0, 1, 2, 3];
 let bgmSectionPlaylistIndex = 0;
 let bgmScheduleTime = 0;
 let bgmTimeout: number | null = null;
+let pageExited = false;
+let lifecycleBound = false;
+
+function isPageInactive(): boolean {
+  return pageExited || document.hidden;
+}
 
 function createAudioContext(): AudioContext | null {
   const Ctor = window.AudioContext ?? window.webkitAudioContext;
@@ -211,17 +217,17 @@ function applyGainLevels(): void {
   if (!masterGain || !bgmGain || !sfxGain) {
     return;
   }
-  masterGain.gain.value = 1;
+  masterGain.gain.value = isPageInactive() ? 0 : 1;
   bgmGain.gain.value = BGM_MASTER_GAIN * channelLevelMultiplier(musicLevel, "music");
   sfxGain.gain.value = SFX_MASTER_GAIN * channelLevelMultiplier(sfxLevel, "sfx");
 }
 
 function canPlayBgm(): boolean {
-  return musicLevel !== "off" && unlocked && ensureGraph();
+  return !isPageInactive() && musicLevel !== "off" && unlocked && ensureGraph();
 }
 
 function canPlaySfx(): boolean {
-  return sfxLevel !== "off" && unlocked && ensureGraph();
+  return !isPageInactive() && sfxLevel !== "off" && unlocked && ensureGraph();
 }
 
 function playOscillator(
@@ -531,15 +537,20 @@ function advanceBgmStep(): void {
   }
 }
 
-function stopBgmTimer(): void {
+function clearBgmTimeout(): void {
   if (bgmTimeout !== null) {
     window.clearTimeout(bgmTimeout);
     bgmTimeout = null;
   }
+}
+
+function stopBgmTimer(): void {
+  clearBgmTimeout();
   bgmScheduleTime = 0;
 }
 
 function scheduleBgmTick(): void {
+  bgmTimeout = null;
   if (!canPlayBgm() || !audioContext || !bgmGain || currentTrack === "none") {
     return;
   }
@@ -579,7 +590,7 @@ function startBgm(track: BgmTrack): void {
   currentTrack = track;
   bgmStep = 0;
   shuffleCombatPlaylist();
-  if (track === "none" || musicLevel === "off" || !unlocked) {
+  if (track === "none" || isPageInactive() || musicLevel === "off" || !unlocked) {
     return;
   }
   if (!ensureGraph()) {
@@ -589,6 +600,47 @@ function startBgm(track: BgmTrack): void {
     bgmScheduleTime = audioContext.currentTime + 0.06;
   }
   scheduleBgmTick();
+}
+
+async function syncAudioLifecycle(): Promise<void> {
+  applyGainLevels();
+  const context = audioContext;
+  if (isPageInactive()) {
+    clearBgmTimeout();
+    // Gate output immediately, then freeze audio already queued in the graph.
+    if (context && context.state !== "closed") {
+      await context.suspend().catch(() => {});
+    }
+    return;
+  }
+  if (!context || !unlocked || context.state === "closed") {
+    return;
+  }
+  try {
+    // Queue resume even if suspend has not finished during a quick app switch.
+    await context.resume();
+  } catch {
+    return;
+  }
+  if (!isPageInactive() && bgmTimeout === null && context.state === "running") {
+    scheduleBgmTick();
+  }
+}
+
+function bindAudioLifecycle(): void {
+  if (lifecycleBound) {
+    return;
+  }
+  lifecycleBound = true;
+  document.addEventListener("visibilitychange", () => void syncAudioLifecycle());
+  window.addEventListener("pagehide", () => {
+    pageExited = true;
+    void syncAudioLifecycle();
+  });
+  window.addEventListener("pageshow", () => {
+    pageExited = false;
+    void syncAudioLifecycle();
+  });
 }
 
 function persistAudioPrefs(): void {
@@ -627,7 +679,8 @@ export function initAudioFromSave(opts?: {
 }
 
 export async function unlockAudio(): Promise<boolean> {
-  if (!ensureGraph() || !audioContext) {
+  bindAudioLifecycle();
+  if (isPageInactive() || !ensureGraph() || !audioContext) {
     return false;
   }
   if (audioContext.state === "suspended") {
@@ -642,7 +695,11 @@ export async function unlockAudio(): Promise<boolean> {
   }
   unlocked = true;
   applyGainLevels();
-  syncBgmForPhase(bgmPhase);
+  if (isPageInactive()) {
+    void syncAudioLifecycle();
+  } else {
+    syncBgmForPhase(bgmPhase);
+  }
   return true;
 }
 
