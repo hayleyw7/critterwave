@@ -24,4 +24,7 @@ for (const path of copyPaths) {
   cpSync(join(root, path), join(out, path), { recursive: true });
 }
 
+mkdirSync(join(out, "privacy"), { recursive: true });
+cpSync(join(root, "docs", "privacy", "index.html"), join(out, "privacy", "index.html"));
+
 console.log(`Site artifact written to ${out}`);
