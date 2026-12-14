@@ -133,7 +133,7 @@ e2e/                    # Playwright browser tests
 
 ## Privacy
 
-[Critterwave Privacy Policy](https://hayleyw7.github.io/critterwave/privacy/)
+[Critterwave Privacy Policy](https://bunhouselabs.com/critterwave/privacy/)
 
 ## License
 
