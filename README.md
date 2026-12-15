@@ -6,7 +6,7 @@ Choose your critter. Dance for foes. Survive **100 waves**.
 
 A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, and beat the campaign.
 
-**Play online:** [https://bunhouse.itch.io/critterwave](https://bunhouse.itch.io/critterwave)
+**Play online:** [https://bunhouselabs.itch.io/critterwave](https://bunhouselabs.itch.io/critterwave)
 
 ## Features
 
