@@ -520,7 +520,7 @@ test("Help fits typical phones without scrolling, and scrolls on short windows",
   }
   await page.setViewportSize({ width: 390, height: 440 });
   expect((await dimensions()).overflow).toBeGreaterThan(1);
-  for (const name of ["Feedback & questions", "More from Bunhouse Labs"]) {
+  for (const name of ["Feedback & questions", "Privacy policy", "More from Bunhouse Labs"]) {
     const link = panel.getByRole("link", { name, exact: true });
     await link.scrollIntoViewIfNeeded();
     await expect(link).toBeInViewport();
@@ -564,4 +564,29 @@ test("title, battle and Help respect system insets", async ({ page }) => {
   await expect(feedback).toBeFocused();
   await page.getByRole("button", { name: "Close help" }).click();
   await expect(panel).toBeHidden();
+});
+
+test("Studio links have exact safe destinations and open external sites without exposing the game", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await page.locator('.emoji-pick').first().click();
+  await page.getByRole('textbox',{name:'Name'}).fill('Test Critter');
+  await page.getByRole('button',{name:'Fight!',exact:true}).click();
+  await page.getByRole('button',{name:'How to play'}).click();
+  const feedback=page.getByRole('link',{name:'Feedback & questions',exact:true});
+  await expect(feedback).toHaveAttribute('href','mailto:bunhouselabs@gmail.com?subject=Critterwave%20feedback%20%26%20questions');
+  await context.route('https://bunhouselabs.com/**', route => route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Verified navigation target</title>'}));
+  for(const [name,url] of [['More from Bunhouse Labs','https://bunhouselabs.com/'],['Privacy policy','https://bunhouselabs.com/critterwave/privacy/']]){
+    const link=page.getByRole('link',{name,exact:true});
+    await expect(link).toHaveAttribute('href',url!);
+    await expect(link).toHaveAttribute('target','_blank');
+    await expect(link).toHaveAttribute('rel','noopener noreferrer');
+    const popupPromise=context.waitForEvent('page');
+    await link.click();const popup=await popupPromise;
+    await popup.waitForURL(url!);
+    expect(await popup.evaluate(()=>window.opener===null && document.referrer==='')).toBe(true);
+    await popup.close();
+    await expect(page.getByRole('dialog',{name:'How to Play'})).toBeVisible();
+  }
 });

@@ -188,3 +188,34 @@ test("large Wins values move Runs naturally without overlapping the footer butto
     expect(buttons!.y >= stats!.y + stats!.height - 1 || buttons!.x >= stats!.x + stats!.width - 1).toBeTruthy();
   }
 });
+
+test("turning on either channel from Settings restores the speaker icon immediately and persists", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await startFreshRun(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const speaker = page.locator('#sound-toggle');
+  const settings = () => page.getByRole('button', {name:'Settings', exact:true}).click();
+  const close = () => page.getByRole('button', {name:'Close settings'}).click();
+  const level = (channel: string, value: string) => page.locator(`input[name="game-${channel}"][value="${value}"]`);
+  for (const channel of ['music', 'sfx']) {
+    const other = channel === 'music' ? 'sfx' : 'music';
+    await speaker.click();
+    await expect(speaker).toHaveAttribute('aria-label','Unmute sound');
+    await expect(speaker.locator('.speaker-off')).toBeVisible();
+    await settings();
+    await expect(level(channel,'off')).toBeChecked();
+    await expect(level(other,'off')).toBeChecked();
+    await level(channel,'low').check();
+    await expect(speaker).toHaveAttribute('aria-label','Mute sound');
+    await expect(speaker).toHaveAttribute('aria-pressed','false');
+    await expect(level(other,'off')).toBeChecked();
+    await close();
+    await expect(speaker.locator('.speaker-on')).toBeVisible();
+    await page.reload();
+    await expect(speaker).toHaveAttribute('aria-label','Mute sound');
+    await settings();
+    await expect(level(channel,'low')).toBeChecked();
+    await expect(level(other,'off')).toBeChecked();
+    await close();
+  }
+});
