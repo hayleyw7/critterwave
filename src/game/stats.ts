@@ -10,8 +10,9 @@ export function canFleeCurrentWave(): boolean {
   return canFleeWave(gameState.wave, CAMPAIGN_WAVES, gameState.foeQueue.length);
 }
 
-export function getHealMax(): number {
-  return playerStatsForWave(gameState.wave).healMax;
+export function getHealRange(): { min: number; max: number } {
+  const { healMin, healMax } = playerStatsForWave(gameState.wave);
+  return { min: healMin, max: healMax };
 }
 
 export function getPlayerHypeBonus(): number {

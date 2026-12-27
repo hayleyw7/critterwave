@@ -50,7 +50,7 @@ import {
 import { render } from "./presentation.js";
 import { syncCombatHintClasses } from "./teach-popups.js";
 import { gameState } from "./state.js";
-import { canFleeCurrentWave, getCampaignLength, getHealMax, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
+import { canFleeCurrentWave, getCampaignLength, getHealRange, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
 
 export function combatGateState(): CombatGateState {
   return {
@@ -253,10 +253,12 @@ export function rollAndApplyPlayerHeal(): {
   hpBefore: number;
 } {
   const hpBefore = gameState.player.hp;
+  const { min, max } = getHealRange();
   const result = applyPlayerHealRoll(
     hpBefore,
     gameState.player.maxHp,
-    getHealMax(),
+    min,
+    max,
     Math.random
   );
   gameState.player.hp = result.hp;

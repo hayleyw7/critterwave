@@ -160,11 +160,41 @@ describe("level progression", () => {
       level: 1,
       maxHp: 20,
       attack: 5,
+      healMin: 1,
       healMax: 7,
     });
     expect(playerStatsForLevel(5).maxHp).toBe(32);
     expect(playerStatsForLevel(10).attack).toBe(14);
-    expect(playerStatsForLevel(10).healMax).toBe(16);
+    expect(playerStatsForLevel(10).healMin).toBe(8);
+    expect(playerStatsForLevel(10).healMax).toBe(12);
+  });
+
+  it("keeps early healing unchanged and narrows the roll through level 10", () => {
+    const ranges = [
+      [1, 7], [1, 8], [1, 9], [2, 9], [3, 9],
+      [4, 9], [5, 9], [6, 10], [7, 11], [8, 12],
+    ];
+    for (const [index, [min, max]] of ranges.entries()) {
+      const level = index + 1;
+      const stats = playerStatsForLevel(level);
+      expect([stats.healMin, stats.healMax]).toEqual([min, max]);
+      for (let wave = index * WAVES_PER_LEVEL + 1; wave <= level * WAVES_PER_LEVEL; wave++) {
+        const waveStats = playerStatsForWave(wave);
+        expect([waveStats.healMin, waveStats.healMax]).toEqual([min, max]);
+      }
+      // One deterministic sample inside every dice bucket verifies both
+      // endpoints and that intermediate rolls are all reachable.
+      const span = max! - min! + 1;
+      for (let i = 0; i < span; i++) {
+        const random = () => (i + 0.5) / span;
+        const rolled = min! + i;
+        expect(randomHeal(min!, max!, random)).toBe(rolled);
+        expect(applyPlayerHealRoll(1, stats.maxHp, min!, max!, random))
+          .toEqual({ rolled, hp: 1 + rolled, gained: rolled });
+        expect(applyPlayerHealRoll(stats.maxHp - 1, stats.maxHp, min!, max!, random))
+          .toEqual({ rolled, hp: stats.maxHp, gained: 1 });
+      }
+    }
   });
 
   it("derives wave stats from the wave band", () => {
@@ -452,28 +482,32 @@ describe("combat math", () => {
     expect(randomDamage(5, () => 0.99)).toBe(5);
   });
 
-  it("rolls heal between 1 and max inclusive", () => {
-    expect(randomHeal(3, () => 0)).toBe(1);
-    expect(randomHeal(3, () => 0.99)).toBe(3);
+  it("rolls heal between the level min and max inclusive", () => {
+    expect(randomHeal(1, 3, () => 0)).toBe(1);
+    expect(randomHeal(1, 3, () => 0.99)).toBe(3);
+    expect(randomHeal(8, 12, () => 0)).toBe(8);
+    expect(randomHeal(8, 12, () => 0.999999)).toBe(12);
+    expect(() => randomHeal(0, 12, () => 0)).toThrow(/min/i);
+    expect(() => randomHeal(12, 8, () => 0)).toThrow(/min/i);
   });
 
   it("player heal roll uses heal dice and caps at max hp", () => {
-    expect(applyPlayerHealRoll(20, 20, 5, () => 0)).toEqual({
+    expect(applyPlayerHealRoll(20, 20, 1, 5, () => 0)).toEqual({
       rolled: 1,
       hp: 20,
       gained: 0,
     });
-    expect(applyPlayerHealRoll(8, 20, 5, () => 0)).toEqual({
+    expect(applyPlayerHealRoll(8, 20, 1, 5, () => 0)).toEqual({
       rolled: 1,
       hp: 9,
       gained: 1,
     });
-    expect(applyPlayerHealRoll(8, 20, 5, () => 0.99)).toEqual({
+    expect(applyPlayerHealRoll(8, 20, 1, 5, () => 0.99)).toEqual({
       rolled: 5,
       hp: 13,
       gained: 5,
     });
-    expect(applyPlayerHealRoll(18, 20, 5, () => 0.99)).toEqual({
+    expect(applyPlayerHealRoll(18, 20, 1, 5, () => 0.99)).toEqual({
       rolled: 5,
       hp: 20,
       gained: 2,

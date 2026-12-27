@@ -25,6 +25,13 @@ describe("html build pipeline", () => {
     expect(built).not.toContain("{{APP_VERSION}}");
   });
 
+  it("keeps the package and lockfile release versions in sync", () => {
+    const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const lockfile = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8"));
+    expect(lockfile.version).toBe(version);
+    expect(lockfile.packages[""].version).toBe(version);
+  });
+
   it("uses the current package version for the Help label after a version bump", () => {
     const fixture = mkdtempSync(join(tmpdir(), "critterwave-version-"));
     try {
