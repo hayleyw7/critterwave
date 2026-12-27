@@ -18,6 +18,57 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     });
   });
 
+  test("level 10 Heal uses the 8–12 roll, still caps HP, and still takes a counterattack", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startFreshRun(page);
+    const initial = await readSaveSnapshot(page);
+    const queue = initial.foeQueueIds as string[];
+    const progress = { wave: 28, foeQueueIds: queue.slice(0, 6), deferredFoeIds: queue.slice(6, 73) };
+    for (const [startingHp, random, expectedRoll] of [[12, 0, 8], [45, 0.999999, 12]]) {
+      await patchSaveSnapshot(page, {
+        ...progress,
+        player: { hp: startingHp, maxHp: 47 },
+        hypeLevel: 0,
+        foeHypeLevel: 0,
+      });
+      await reloadAfterSavePatch(page);
+      await expect(page.locator("#wave-banner")).toHaveText("Wave 28 / 30");
+      await expect(page.locator("#player-hp-text")).toHaveText(`${startingHp}/47`);
+      await page.evaluate((value) => { Math.random = () => value; }, random);
+      await page.getByRole("button", { name: "Heal" }).click();
+      await expect(page.locator("#battle-text")).toContainText(`You healed yourself for ${expectedRoll} HP.`);
+      const counter = (await page.locator("#battle-text").innerText()).match(/hits you for (\d+) damage/);
+      expect(counter).not.toBeNull();
+      const hp = Math.min(47, startingHp + expectedRoll) - Number(counter![1]);
+      await expect(page.locator("#player-hp-text")).toHaveText(`${hp}/47`);
+    }
+  });
+
+  test("level 10 Run shares the Heal range, caps HP, and does not advance the wave", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startFreshRun(page);
+    const initial = await readSaveSnapshot(page);
+    const queue = initial.foeQueueIds as string[];
+    await patchSaveSnapshot(page, {
+      wave: 28,
+      foeQueueIds: queue.slice(0, 6),
+      deferredFoeIds: queue.slice(6, 73),
+    });
+    await reloadAfterSavePatch(page);
+    for (const [startingHp, random, expectedHp] of [[12, 0, 20], [12, 0.999999, 24], [45, 0.999999, 47]]) {
+      await patchSaveSnapshot(page, { player: { hp: startingHp, maxHp: 47 }, hypeLevel: 3 });
+      await reloadAfterSavePatch(page);
+      await expect(page.locator("#player-hp-text")).toHaveText(`${startingHp}/47`);
+      await page.evaluate((value) => { Math.random = () => value; }, random);
+      await clickCombatRun(page);
+      await expect(page.locator("#battle-text")).toContainText(/run into/i);
+      await expect(page.locator("#wave-banner")).toHaveText("Wave 28 / 30");
+      await expect(page.locator("#player-hp-text")).toHaveText(`${expectedHp}/47`);
+      await expect(page.locator("#player-buff")).toHaveText("HYPE 0/5");
+    }
+    await expect(page.getByRole("button", { name: "Run", exact: true })).toBeDisabled();
+  });
+
   test("dance shows player opener and foe reaction", async ({ page }) => {
     await startFreshRun(page);
     await page.getByRole("button", { name: "Dance" }).click();

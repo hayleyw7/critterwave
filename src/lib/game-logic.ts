@@ -10,7 +10,6 @@ export const BASE_PLAYER_ATTACK = 5;
 export const BASE_HEAL_MAX = 7;
 export const PLAYER_HP_PER_LEVEL = 3;
 export const PLAYER_ATK_PER_LEVEL = 1;
-export const HEAL_MAX_PER_LEVEL = 1;
 
 /** Fraction of missing max HP restored after each wave win (Heal button is the main recovery). */
 export const WAVE_VICTORY_HEAL_RATIO = 0.3;
@@ -60,6 +59,7 @@ export type PlayerCombatStats = {
   level: number;
   maxHp: number;
   attack: number;
+  healMin: number;
   healMax: number;
 };
 
@@ -145,7 +145,10 @@ export function playerStatsForLevel(level: number): PlayerCombatStats {
     level: lvl,
     maxHp: BASE_PLAYER_MAX_HP + above * PLAYER_HP_PER_LEVEL,
     attack: BASE_PLAYER_ATTACK + above * PLAYER_ATK_PER_LEVEL,
-    healMax: BASE_HEAL_MAX + above * HEAL_MAX_PER_LEVEL,
+    // Narrow the roll as levels rise, keeping its mean unchanged through Lv 7.
+    // The maximum then grows again, ending at a reliable but still random 8–12.
+    healMin: Math.max(1, lvl - 2),
+    healMax: BASE_HEAL_MAX + Math.min(above, 2) + Math.max(0, lvl - 7),
   };
 }
 
@@ -423,21 +426,25 @@ export function randomDamage(max: number, random: () => number): number {
   return Math.floor(random() * max) + 1;
 }
 
-export function randomHeal(max: number, random: () => number): number {
-  return randomDamage(max, random);
+export function randomHeal(min: number, max: number, random: () => number): number {
+  if (min < 1 || max < min) {
+    throw new Error("randomHeal requires 1 <= min <= max");
+  }
+  return min - 1 + randomDamage(max - min + 1, random);
 }
 
-/** Same 1–healMax roll as the Heal command; HP capped at max. */
+/** Shared level-scaled roll for Heal and Run; HP capped at max. */
 export function applyPlayerHealRoll(
   currentHp: number,
   maxHp: number,
+  healMin: number,
   healMax: number,
   random: () => number
 ): { rolled: number; hp: number; gained: number } {
   if (healMax < 1) {
     return { rolled: 0, hp: currentHp, gained: 0 };
   }
-  const rolled = randomHeal(healMax, random);
+  const rolled = randomHeal(healMin, healMax, random);
   const hp = Math.min(maxHp, currentHp + rolled);
   return { rolled, hp, gained: hp - currentHp };
 }

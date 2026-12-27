@@ -12,11 +12,11 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 
 - Turn-based combat in the browser · no install
 - Win **30 waves** against a random selection from **101** hand-picked alliterative foes (critters and fantasy creatures)
-- **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–3, level up at **4, 7, 10…**. HP, ATK, and max heal grow with you
+- **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–3, level up at **4, 7, 10…**. HP, ATK, and healing reliability grow with you
 - Foe **LV** varies around yours · easier critters fight below your level, tougher ones above (same rules from wave 1)
 - Pick any roster emoji as your hero, name them, and choose a **card color** · the setup grid only shows **full rows** (the column count follows your window width)
 - **Light and dark themes** · Settings remembers Light, Dark, or Device. The browser and installed app also use the active theme
-- **Heal** (1–**7** HP at Lv 1, **+1** max per level) on your turn. It’s the main way to recover HP. Foe may counterattack. It does not build HYPE
+- **Heal** (1–7 HP at Lv 1, gradually increasing to 8–12 HP at Lv 10) on your turn. It’s the main way to recover HP. The foe counterattacks. It does not build HYPE
 - **Dance** for random foe reactions · HYPE for you and/or the foe when the line grants it, or neither (max **5 HYPE** each, with **+1 ATK per HYPE**)
 - Taking damage drops **1 HYPE** (yours or theirs when they get hit)
 - **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 30 waves still fully top you up
@@ -36,7 +36,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 | Action | Notes |
 |--------|--------|
 | Attack | Foe may counterattack. Counter damage drops 1 HYPE |
-| Heal | Random **1–heal max** (up to **7** at Lv 1, +1/level). Foe may counterattack. It does not build HYPE |
+| Heal | Random level-scaled HP recovery (**1–7** at Lv 1, rising to **8–12** at Lv 10). Foe counterattacks. It does not build HYPE |
 | Dance | Random reactions can grant you or your foe HYPE. Each HYPE grants +1 ATK |
 | Run | Permanently skip this foe · same heal roll as **Heal**, same wave, next unused foe, lose all HYPE. Unavailable on wave 30 or when every remaining foe is needed to win |
 
