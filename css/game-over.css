@@ -310,18 +310,17 @@ html[data-theme="light"] .game-over:not(.game-victory) .cmd-restart:hover:not(:d
   filter: brightness(1.05);
 }
 
-html[data-theme="light"] .game-over.game-victory .cmd-restart {
-  border-color: var(--victory-accent);
-  color: var(--victory-accent);
-  background: color-mix(in srgb, var(--victory-accent) 14%, var(--panel));
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--victory-accent) 45%, var(--bg-deep));
+.game-over.game-victory .cmd-restart {
+  border-color: var(--setup-start-border);
+  color: var(--setup-start-text);
+  background: var(--setup-start-fill-ready);
+  padding-inline: 1.1rem;
 }
 
-html[data-theme="light"] .game-over.game-victory .cmd-restart:hover:not(:disabled) {
-  border-color: var(--victory-accent);
-  color: var(--victory-accent);
-  background: color-mix(in srgb, var(--victory-accent) 22%, var(--panel));
-  filter: none;
+.game-over.game-victory .cmd-restart:hover:not(:disabled) {
+  background: var(--setup-start-fill-hover);
+  border-color: var(--setup-start-border);
+  filter: brightness(1.05);
 }
 
 @media (max-width: 768px) {
