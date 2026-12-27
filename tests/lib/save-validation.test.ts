@@ -54,6 +54,7 @@ describe("parseSaveMeta", () => {
   it("returns defaults for invalid raw save", () => {
     expect(parseSaveMeta(null, { allowedHeroEmojis: HERO_EMOJIS })).toEqual({
       bestWave: 0,
+      wins: 0,
       runsPlayed: 0,
       colorMode: "dark",
       soundMuted: false,
@@ -81,6 +82,15 @@ describe("parseSaveMeta", () => {
     expect(meta.playerEmoji).toBeUndefined();
     expect(meta.heroName).toBe("Pat");
     expect(meta.setupActive).toBe(false);
+  });
+
+  it("preserves explicit wins, limits them to completed runs and infers a legacy minimum only for a full clear", () => {
+    const opts = { allowedHeroEmojis: HERO_EMOJIS, campaignWaves: 30 };
+    expect(parseSaveMeta({ bestWave: 30, runsPlayed: 6 }, opts).wins).toBe(1);
+    expect(parseSaveMeta({ bestWave: 29, runsPlayed: 6 }, opts).wins).toBe(0);
+    expect(parseSaveMeta({ bestWave: 30, wins: 4, runsPlayed: 6 }, opts).wins).toBe(4);
+    expect(parseSaveMeta({ bestWave: 30, wins: 9, runsPlayed: 6 }, opts).wins).toBe(6);
+    expect(parseSaveMeta({ bestWave: 30, wins: 0, runsPlayed: 6 }, opts).wins).toBe(0);
   });
 
   it("keeps valid emoji, color theme, and labels", () => {

@@ -40,7 +40,7 @@ export const REQUIRED_DOM_IDS = [
   "xp-bar",
   "xp-fill",
   "xp-text",
-  "stat-best-wave",
+  "stat-wins",
   "stat-runs",
   "wave-banner",
   "player-hp-fill",
@@ -176,7 +176,7 @@ export const DOM_IDS_BY_PARTIAL: Record<(typeof HTML_PARTIAL_FILES)[number], rea
   "presentation-close.html": [],
   "combat-teach-dock.html": ["teach-popup-dock", "cmd-dance-teach", "cmd-run-teach"],
   "app-footer.html": [
-    "stat-best-wave",
+    "stat-wins",
     "stat-runs",
     "help-btn",
   "settings-btn",

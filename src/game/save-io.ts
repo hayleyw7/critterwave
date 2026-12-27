@@ -140,14 +140,14 @@ export function loadSave(fallbackColorMode: ColorMode): SaveData {
   try {
     const raw = getStorageRaw();
     if (!raw) {
-      return { bestWave: 0, runsPlayed: 0, colorMode: fallbackColorMode };
+      return { bestWave: 0, wins: 0, runsPlayed: 0, colorMode: fallbackColorMode };
     }
     return parseSaveMeta(JSON.parse(raw) as unknown, {
       allowedHeroEmojis: HERO_EMOJIS,
       campaignWaves: CAMPAIGN_WAVES,
     });
   } catch {
-    return { bestWave: 0, runsPlayed: 0, colorMode: fallbackColorMode };
+    return { bestWave: 0, wins: 0, runsPlayed: 0, colorMode: fallbackColorMode };
   }
 }
 
@@ -159,6 +159,7 @@ export function withSaveMeta(
   return {
     campaignWaves: CAMPAIGN_WAVES,
     bestWave: save.bestWave,
+    wins: save.wins,
     runsPlayed: save.runsPlayed,
     colorMode,
     musicLevel: save.musicLevel,

@@ -42,6 +42,7 @@ export type HeroColorTheme = ColorThemeId;
 
 export type SaveData = {
   bestWave: number;
+  wins: number;
   runsPlayed: number;
   colorMode?: ColorMode;
   soundMuted?: boolean;

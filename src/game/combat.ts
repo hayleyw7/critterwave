@@ -314,7 +314,7 @@ export function updateRecordsOnGameOver(): boolean {
   const isNewRecord = completedWave > save.bestWave;
   gameState.isNewRecord = isNewRecord;
   const bestWave = Math.max(save.bestWave, completedWave);
-  const runsPlayed = save.runsPlayed + 1;
+  const runsPlayed = Math.min(999_999, save.runsPlayed + 1);
 
   localStorage.setItem(
     STORAGE_KEY,
@@ -338,13 +338,15 @@ export function updateRecordsOnGameOver(): boolean {
 export function updateRecordsOnVictory(): void {
   const save = loadSave();
   const bestWave = Math.max(save.bestWave, getCampaignLength());
-  const runsPlayed = save.runsPlayed + 1;
+  const wins = Math.min(999_999, save.wins + 1);
+  const runsPlayed = Math.min(999_999, save.runsPlayed + 1);
 
   localStorage.setItem(
     STORAGE_KEY,
     JSON.stringify(
       withSaveMeta({
         bestWave,
+        wins,
         runsPlayed,
         playerEmoji: gameState.player.emoji,
         heroName: gameState.player.name,

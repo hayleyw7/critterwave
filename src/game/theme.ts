@@ -47,6 +47,6 @@ export function setThemePreference(value: string): void {
 
 export function renderRecords(): void {
   const save = loadSaveFromStorage(gameState.currentColorMode);
-  el.bestWave.textContent = String(save.bestWave);
+  el.wins.textContent = String(save.wins);
   el.runs.textContent = String(save.runsPlayed);
 }

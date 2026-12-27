@@ -9,6 +9,8 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
       const save = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
       save.musicLevel = "low";
       save.sfxLevel = "off";
+      save.wins = 3;
+      save.runsPlayed = 4;
       localStorage.setItem(key, JSON.stringify(save));
     }, STORAGE_KEY);
     await clickFooterMenuButton(page, "New Run");
@@ -147,11 +149,13 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     expect(save).toBeTruthy();
     const parsed = JSON.parse(save!) as {
       bestWave?: number;
+      wins?: number;
       runsPlayed?: number;
       musicLevel?: string;
       sfxLevel?: string;
     };
     expect(parsed.bestWave).toBe(0);
+    expect(parsed.wins).toBe(0);
     expect(parsed.runsPlayed).toBe(0);
     expect(parsed.musicLevel).toBe("low");
     expect(parsed.sfxLevel).toBe("off");
@@ -249,7 +253,7 @@ test.describe("persistence — storage key migration", () => {
     await reloadAfterSavePatch(page);
     await expect(page.locator("#wave-banner")).toHaveText("Wave 17 / 30");
     await expect(page.locator("#player-level")).toHaveText("6");
-    await expect(page.locator("#stat-best-wave")).toHaveText("16");
+    await expect(page.locator("#stat-wins")).toHaveText("0");
     await expect(page.locator("#player-hp-text")).toHaveText("26/35");
     expect(await page.evaluate(() => localStorage.getItem("critterwave-legacy-100-backup"))).toBe(oldRaw);
     await page.reload();
@@ -269,7 +273,7 @@ test.describe("persistence — storage key migration", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Play", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Which critter are you?" })).toBeVisible();
-    await expect(page.locator("#stat-best-wave")).toHaveText("2");
+    await expect(page.locator("#stat-wins")).toHaveText("0");
     const keys = await page.evaluate(() => ({
       current: localStorage.getItem("critterwave-v1.1"),
       legacy: localStorage.getItem("critterwave-v6"),

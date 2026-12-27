@@ -320,3 +320,29 @@ test("Game Over backdrop and panel hide underlying battle pixels in both themes"
     expect(green).toEqual(bright);
   }
 });
+
+test("a completed campaign increases Wins once, a loss only increases Runs, and reload preserves both", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await startFreshRun(page);
+  await expect(page.locator("#stat-wins")).toHaveText("0");
+  await expect(page.locator("#stat-runs")).toHaveText("0");
+  await patchSaveSnapshot(page, { wave: 30, foe: { hp: 1 } });
+  await reloadAfterSavePatch(page);
+  await page.getByRole("button", { name: "Attack", exact: true }).click();
+  await expect(page.locator("#game-over-tag")).toHaveText("YOU WIN!");
+  await expect(page.locator("#stat-wins")).toHaveText("1");
+  await expect(page.locator("#stat-runs")).toHaveText("1");
+  await page.reload();
+  await expect(page.locator("#stat-wins")).toHaveText("1");
+  await expect(page.locator("#stat-runs")).toHaveText("1");
+  await page.getByRole("button", { name: "Play Again?" }).click();
+  await patchSaveSnapshot(page, { player: { hp: 1 }, foe: { hp: 999, maxHp: 999 } });
+  await reloadAfterSavePatch(page);
+  await page.getByRole("button", { name: "Attack", exact: true }).click();
+  await expect(page.locator("#game-over-tag")).toHaveText("GAME OVER");
+  await expect(page.locator("#stat-wins")).toHaveText("1");
+  await expect(page.locator("#stat-runs")).toHaveText("2");
+  await page.reload();
+  await expect(page.locator("#stat-wins")).toHaveText("1");
+  await expect(page.locator("#stat-runs")).toHaveText("2");
+});
