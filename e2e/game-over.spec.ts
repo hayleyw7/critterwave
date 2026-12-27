@@ -206,6 +206,63 @@ test("Try Again matches the Fight palette in both themes", async ({ page }) => {
 });
 
 
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`Play Again matches the enabled Fight palette at ${viewport.width}px in both themes`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await clearSave(page);
+    await page.locator(".emoji-pick").first().click();
+    await page.getByLabel("Name").fill("Test Critter");
+    const fight = page.getByRole("button", { name: "Fight!" });
+    await expect(fight).toBeEnabled();
+    await expect(fight).toHaveClass(/cmd-start-ready/);
+
+    const palette = async (button: typeof fight) => button.evaluate(async el => {
+      // Sample the settled palette, not an intermediate transition frame.
+      getComputedStyle(el).backgroundColor;
+      await Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => undefined)));
+      const style = getComputedStyle(el);
+      return {
+        background: style.backgroundColor,
+        border: style.borderTopColor,
+        text: style.color,
+        filter: style.filter,
+      };
+    });
+    const expected: Record<string, { rest: Awaited<ReturnType<typeof palette>>; hover: Awaited<ReturnType<typeof palette>> }> = {};
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.mouse.move(1, 1);
+      await expect.poll(async () => (await palette(fight)).filter).toBe("none");
+      const rest = await palette(fight);
+      await fight.hover();
+      await expect.poll(async () => (await palette(fight)).filter).toBe("brightness(1.05)");
+      expected[theme] = { rest, hover: await palette(fight) };
+    }
+
+    await fight.click();
+    await patchSaveSnapshot(page, { wave: 30, foe: { hp: 1 } });
+    await reloadAfterSavePatch(page);
+    await page.getByRole("button", { name: "Attack", exact: true }).click();
+    await expect(page.locator("#game-over-tag")).toHaveText("YOU WIN!");
+    const playAgain = page.getByRole("button", { name: "Play Again?" });
+    for (const theme of ["dark", "light"]) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.mouse.move(1, 1);
+      await expect.poll(() => palette(playAgain)).toEqual(expected[theme]!.rest);
+      await playAgain.hover();
+      await expect.poll(() => palette(playAgain)).toEqual(expected[theme]!.hover);
+      const fits = await playAgain.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return bounds.left >= 0 && bounds.right <= innerWidth &&
+          parseFloat(style.paddingInlineStart) >= parseFloat(style.paddingBlockStart);
+      });
+      expect(fits).toBe(true);
+    }
+  });
+}
+
 test("Game Over blinks twice and remains visible, with no blinking under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?debug=lose");
