@@ -110,7 +110,15 @@ test("studio credit stays clear of Play and the system navigation safe area", as
     const before = (await credit.boundingBox())!;
     const playBounds = (await play.boundingBox())!;
     expect(before.y).toBeGreaterThan(playBounds.y + playBounds.height);
-    expect(viewport.height - (before.y + before.height)).toBeGreaterThanOrEqual(16);
+    const bottomGap = viewport.height - (before.y + before.height);
+    if (viewport.width <= 650) {
+      // An embedded mobile fullscreen player can crop 48px without reporting an inset.
+      expect(bottomGap).toBeGreaterThanOrEqual(72);
+      expect(bottomGap - 48).toBeGreaterThanOrEqual(24);
+    } else {
+      // Preserve the existing desktop credit placement.
+      expect(bottomGap).toBeCloseTo(viewport.height * 0.054, 0);
+    }
     expect(before.x).toBeGreaterThanOrEqual(0);
     expect(before.x + before.width).toBeLessThanOrEqual(viewport.width);
     await credit.evaluate(el => (el as HTMLElement).style.setProperty("--title-safe-bottom", "48px"));
