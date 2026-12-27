@@ -10,7 +10,7 @@ export const el = {
   xpBar: document.getElementById("xp-bar")!,
   xpFill: document.getElementById("xp-fill")!,
   xpText: document.getElementById("xp-text")!,
-  bestWave: document.getElementById("stat-best-wave")!,
+  wins: document.getElementById("stat-wins")!,
   runs: document.getElementById("stat-runs")!,
   waveBanner: document.getElementById("wave-banner")!,
   playerHpFill: document.getElementById("player-hp-fill")!,

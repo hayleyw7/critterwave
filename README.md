@@ -21,12 +21,15 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - Taking damage drops **1 HYPE** (yours or theirs when they get hit)
 - **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 30 waves still fully top you up
 - A fresh shuffled roster each run; defeated or skipped foes never return during that run
-- **Scores persist** in this browser (high score, runs played)
+- **Records persist** in this browser (wins and completed runs)
 - Procedural **music and sound effects** with separate High / Low / Off controls
 - **Motion** controls under Settings → Display: On, Off, or Device
 - **Combat hints** on early fights · see [Combat hints](#combat-hints) below
 - **Mid-run save** · refresh and your fight continues (with a “restored” message)
+- Responsive battle screen centered in the available space, with browser safe-area support
+- Settings apply and save immediately when selected
 - Retro **CRT scanlines** · subtle in both light and dark mode
+- Title screen credits Bunhouse Labs
 
 ## Controls
 
@@ -55,7 +58,7 @@ Highlighted buttons pulse twice, then keep a steady outline. With motion off, th
 
 | Element | What it does |
 |---------|----------------|
-| **High Score** | Highest wave you’ve reached this browser (updates on game over or full win). |
+| **Wins** | Number of runs completed by defeating all 30 waves. |
 | **Runs Played** | How many runs you’ve finished (game over or victory). |
 | **Settings: Theme** | Light, Dark, or Device switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
 | **Settings: Audio** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |
@@ -70,7 +73,8 @@ Version 2.0 shortens the campaign to 30 victories. Active 1.x runs and high scor
 
 Stored under `critterwave-v1.1` in the browser (migrates automatically from `critterwave-v1.0`, `critterwave-v0.7`, and `critterwave-v6`):
 
-- **High score** · highest wave number you’ve reached (updates when you die or beat all 30 waves)
+- **Wins** · completed victories; old saves can recover at least one previously won campaign, since the prior version recorded only the best wave
+- **Personal best** · retained to recognize new records on the game-over screen
 - **Runs played** · how many runs you’ve finished (game over or full win)
 - **Light / dark** · `colorMode` and a separate preference for Light, Dark, or Device
 - **Audio levels** · independent music and sound-effect levels, plus a persistent global mute preference
@@ -92,7 +96,7 @@ src/
   game.ts               # thin entry · imports game/app init
   game/
     app.ts              # boot, setup, footer, confirm wiring
-    app-help.ts         # help modal open/close/bind
+    app-help.ts         # Help and Settings dialogs
     audio.ts            # procedural music, sound effects, and channel levels
     combat.ts           # turn actions, foe queue advances
     presentation.ts     # main HUD render pass (panels, bars, game-over shell)
@@ -100,7 +104,7 @@ src/
     combat-gate.ts      # when combat actions are blocked (busy, confirms, end screens)
     foe-queue.ts        # shuffled foe order and permanent skips
     runtime.ts          # shared combat busy / generation guards
-    theme.ts            # light/dark toggle and footer records
+    theme.ts            # theme preferences and footer records
     battle-log.ts       # log lines, game-over log history
     teach-popups.ts     # combat hint popups and glow classes
     animations.ts       # combat visuals, damage pops, death/victory

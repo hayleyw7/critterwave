@@ -40,6 +40,7 @@ export function parsePendingConfirm(value: unknown): PendingConfirmKind | undefi
 
 export type ParsedSaveMeta = {
   bestWave: number;
+  wins: number;
   runsPlayed: number;
   colorMode: ColorMode;
   soundMuted: boolean;
@@ -66,6 +67,7 @@ export function parseSaveMeta(
   if (!p) {
     return {
       bestWave: 0,
+      wins: 0,
       runsPlayed: 0,
       colorMode: "dark",
       soundMuted: false,
@@ -110,9 +112,13 @@ export function parseSaveMeta(
     soundVolumePreset: p.soundVolumePreset,
   });
 
+  const runsPlayed = clampInt(p.runsPlayed, 0, 999_999, 0);
+  // Old saves only retained the best wave: a full clear proves at least one win.
+  const legacyWins = p.bestWave === campaignWaves && runsPlayed > 0 ? 1 : 0;
   return {
     bestWave: clampInt(p.bestWave, 0, campaignWaves, 0),
-    runsPlayed: clampInt(p.runsPlayed, 0, 999_999, 0),
+    wins: clampInt(p.wins, 0, runsPlayed, legacyWins),
+    runsPlayed,
     colorMode: parseColorMode(p.colorMode),
     soundMuted: legacyMuted,
     musicLevel,

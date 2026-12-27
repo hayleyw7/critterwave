@@ -136,7 +136,7 @@
 @media (max-width: 480px), (max-height: 667px) {
   .records-bar {
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     padding-top: var(--space-2);
@@ -153,9 +153,9 @@
   }
 
   .records-stats {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    min-width: 0;
+    max-width: 100%;
   }
 
   .records-stat-value {
@@ -165,6 +165,7 @@
   .meta-actions {
     flex-wrap: nowrap;
     flex-shrink: 0;
+    margin-inline-start: auto;
     gap: var(--space-1);
   }
 

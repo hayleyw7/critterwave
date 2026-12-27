@@ -532,7 +532,7 @@ export function applyNewRun(): void {
 }
 
 export function applyClearData(): void {
-  writeSaveJson(withSaveMeta({ bestWave: 0, runsPlayed: 0 }));
+  writeSaveJson(withSaveMeta({ bestWave: 0, wins: 0, runsPlayed: 0 }));
   clearLegacyCampaignBackup();
   renderRecords();
   gameState.foe = null;
