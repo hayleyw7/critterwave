@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { clickFooterMenuButton } from "./helpers/app.js";
 import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
 import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
+import { INTRO_SEEN_KEY, LEGACY_CAMPAIGN_BACKUP_KEY } from "../src/game/storage-keys.js";
 
   test("new run returns to hero setup", async ({ page }) => {
     await startFreshRun(page);
@@ -21,7 +22,8 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     const save = JSON.parse(
       (await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)) ?? "{}"
     ) as { musicLevel?: string; sfxLevel?: string };
-    expect(save).toMatchObject({ musicLevel: "low", sfxLevel: "off" });
+    expect(save).toMatchObject({ musicLevel: "low", sfxLevel: "off", wins: 3, runsPlayed: 4 });
+    await expect(page.locator("#title-screen")).toBeHidden();
     await page.reload();
     await expect(page.locator('input[name="game-music"][value="low"]')).toBeChecked();
     await expect(page.locator('input[name="game-sfx"][value="off"]')).toBeChecked();
@@ -131,38 +133,47 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     await expect(page.locator(".game-shell")).toHaveClass(/setup-active/);
   });
 
-  test("clear data resets to setup", async ({ page }) => {
-    await startFreshRun(page);
-    await page.evaluate((key) => {
-      const save = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
-      save.musicLevel = "low";
-      save.sfxLevel = "off";
-      localStorage.setItem(key, JSON.stringify(save));
-    }, STORAGE_KEY);
-    await clickFooterMenuButton(page, "Clear Data");
-    await page.locator("#confirm-ok").click();
-    await expect(
-      page.getByRole("heading", { name: "Which critter are you?" })
-    ).toBeVisible();
-
-    const save = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
-    expect(save).toBeTruthy();
-    const parsed = JSON.parse(save!) as {
-      bestWave?: number;
-      wins?: number;
-      runsPlayed?: number;
-      musicLevel?: string;
-      sfxLevel?: string;
-    };
-    expect(parsed.bestWave).toBe(0);
-    expect(parsed.wins).toBe(0);
-    expect(parsed.runsPlayed).toBe(0);
-    expect(parsed.musicLevel).toBe("low");
-    expect(parsed.sfxLevel).toBe("off");
-    await page.reload();
-    await expect(page.locator('input[name="game-music"][value="low"]')).toBeChecked();
-    await expect(page.locator('input[name="game-sfx"][value="off"]')).toBeChecked();
-  });
+  for (const reloadBeforeConfirm of [false, true]) {
+    test(`clear data returns to the title and starts fresh${reloadBeforeConfirm ? " after restoring confirmation" : ""}`, async ({ page }) => {
+      await startFreshRun(page);
+      await page.evaluate(({ key, backupKey }) => {
+        const save = JSON.parse(localStorage.getItem(key) ?? "{}");
+        Object.assign(save, { bestWave: 12, wins: 2, runsPlayed: 4, musicLevel: "low", sfxLevel: "off" });
+        localStorage.setItem(key, JSON.stringify(save));
+        localStorage.setItem(backupKey, JSON.stringify(save));
+      }, { key: STORAGE_KEY, backupKey: LEGACY_CAMPAIGN_BACKUP_KEY });
+      await clickFooterMenuButton(page, "Clear Data");
+      if (reloadBeforeConfirm) {
+        await page.reload();
+        await expect(page.getByRole("heading", { name: "Delete everything?" })).toBeVisible();
+      }
+      await page.locator("#confirm-ok").click();
+      const play = page.getByRole("button", { name: "Play", exact: true });
+      await expect(play).toBeVisible();
+      await expect(page.locator("#character-setup")).toBeHidden();
+      await expect(page.locator("#confirm-overlay")).toBeHidden();
+      const stored = await page.evaluate(({ key, introKey, backupKey }) => ({
+        save: JSON.parse(localStorage.getItem(key) ?? "{}"),
+        introSeen: localStorage.getItem(introKey),
+        backup: localStorage.getItem(backupKey),
+      }), { key: STORAGE_KEY, introKey: INTRO_SEEN_KEY, backupKey: LEGACY_CAMPAIGN_BACKUP_KEY });
+      expect(stored.save).toMatchObject({ bestWave: 0, wins: 0, runsPlayed: 0, musicLevel: "low", sfxLevel: "off" });
+      expect(stored.save).not.toHaveProperty("snapshot");
+      expect(stored.save).not.toHaveProperty("heroName");
+      expect(stored.save).not.toHaveProperty("pendingConfirm");
+      expect(stored.introSeen).toBeNull();
+      expect(stored.backup).toBeNull();
+      await page.reload();
+      await expect(play).toBeVisible();
+      await play.click();
+      await expect(page.getByRole("heading", { name: "Which critter are you?" })).toBeVisible();
+      await expect(page.getByLabel("Name")).toHaveValue("");
+      await expect(page.locator("#stat-wins")).toHaveText("0");
+      await expect(page.locator("#stat-runs")).toHaveText("0");
+      await expect(page.locator('input[name="game-music"][value="low"]')).toBeChecked();
+      await expect(page.locator('input[name="game-sfx"][value="off"]')).toBeChecked();
+    });
+  }
 
   test("restores mid-run save after reload", async ({ page }) => {
     await startFreshRun(page);

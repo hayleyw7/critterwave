@@ -40,6 +40,7 @@ import {
   updateSetupStartButton,
 } from "./setup-ui.js";
 import { gameState } from "./state.js";
+import { INTRO_SEEN_KEY } from "./storage-keys.js";
 import { canFleeCurrentWave, getCampaignLength } from "./stats.js";
 import { bindCombatTeachPopupDismissal, bindFooterTeachPopupResize } from "./teach-popups.js";
 import { type DebugCombatAction } from "./types.js";
@@ -532,15 +533,21 @@ export function applyNewRun(): void {
 }
 
 export function applyClearData(): void {
-  writeSaveJson(withSaveMeta({ bestWave: 0, wins: 0, runsPlayed: 0 }));
-  clearLegacyCampaignBackup();
-  renderRecords();
+  // Prevent page-exit persistence from restoring the deleted run during reload.
+  try {
+    sessionStorage.setItem(SKIP_EXIT_FLUSH_KEY, "1");
+  } catch {
+    /* sessionStorage unavailable */
+  }
   gameState.foe = null;
   gameState.phase = "combat";
   gameState.isNewRecord = false;
   stopVictoryCelebration(el.victoryEmojiLayer);
-  el.gameOver.classList.add("hidden");
-  showSetup();
+  writeSaveJson(withSaveMeta({ bestWave: 0, wins: 0, runsPlayed: 0 }));
+  clearLegacyCampaignBackup();
+  localStorage.removeItem(INTRO_SEEN_KEY);
+  // Reboot the original title flow instead of opening setup directly.
+  window.location.reload();
 }
 
 export async function startNewGame(): Promise<boolean> {
