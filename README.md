@@ -63,7 +63,7 @@ Highlighted buttons pulse twice, then keep a steady outline. With motion off, th
 | **Settings: Theme** | Light, Dark, or Device switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
 | **Settings: Audio** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |
 | **Mute sound** | Silences both channels immediately, showing Off for both in Settings; unmuting restores their prior levels. |
-| **How to Play** | Stats, actions, feedback & questions, and more from Bunhouse Labs. |
+| **How to Play** | Stats, actions, feedback & questions, more from Bunhouse Labs, and the privacy policy. |
 | **New Run** | Opens a confirmation directly for a new hero and fresh run. High score and runs played are kept. Confirm dialog restores if you refresh mid-prompt. |
 | **Settings: Clear Data** | Deletes your critter and all saved history on this browser. Confirm dialog restores if you refresh mid-prompt. |
 

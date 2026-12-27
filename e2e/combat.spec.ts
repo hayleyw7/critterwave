@@ -151,3 +151,32 @@ test.describe("combat — foe hype", () => {
     await expect(page.locator("#foe-buff")).toHaveText("HYPE 2/5");
   });
 });
+
+test('after exhausting spare foes, Run locks and the remaining three distinct opponents can be defeated', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await startFreshRun(page);
+  const start=await readSaveSnapshot(page);
+  const queue=start.foeQueueIds as string[];
+  expect(queue.length).toBeGreaterThanOrEqual(100);
+  const remaining=queue.slice(0,4);
+  const skipped=queue.slice(4,73);
+  await patchSaveSnapshot(page,{wave:28,foeQueueIds:remaining,deferredFoeIds:skipped});
+  await reloadAfterSavePatch(page);
+  await clickCombatRun(page);
+  await expect(page.locator('#battle-text')).toContainText(/run into/i,{timeout:10000});
+  await expect(page.getByRole('button',{name:'Run',exact:true})).toBeDisabled();
+  const afterRun=await readSaveSnapshot(page);
+  expect(afterRun.foeQueueIds).toEqual(remaining.slice(1));
+  expect(afterRun.deferredFoeIds).toEqual([...skipped,remaining[0]]);
+  for(let wave=28;wave<=30;wave++){
+    await patchSaveSnapshot(page,{foe:{hp:1}});
+    await reloadAfterSavePatch(page);
+    await expect(page.getByRole('button',{name:'Run',exact:true})).toBeDisabled();
+    const snapshot=await readSaveSnapshot(page);
+    expect((snapshot.foe as {id:string}).id).toBe(remaining[wave-27]);
+    await page.getByRole('button',{name:'Attack',exact:true}).click();
+    if(wave<30) await expect(page.locator('#wave-banner')).toHaveText(`Wave ${wave+1} / 30`);
+  }
+  await expect(page.locator('#game-over-tag')).toHaveText('YOU WIN!');
+  await expect(page.locator('#stat-wins')).toHaveText('1');
+});
