@@ -266,9 +266,17 @@
   .hud-xp-block { border-top: 0; border-left: 1px solid var(--panel-edge); padding: 4px 8px; }
 
   .battle-stage { min-height: 110px; flex: 1 1 auto; padding: 8px 14px; }
-  .action-panel { min-height: 100px; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-  .dialog-box, .command-menu { min-height: 100px; }
-  .dialog-box { overflow-y: auto; padding: 7px 10px; border-right: 1px solid var(--panel-edge); }
+  /* Reserve the action row independently of the log's message length.
+     Compact landscape-only typography keeps both messages readable. */
+  .action-panel {
+    height: clamp(118px, 32dvh, 150px);
+    min-height: 118px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .dialog-box, .command-menu { min-height: 0; min-width: 0; }
+  .dialog-box { overflow-wrap: anywhere; padding: 7px 10px; border-right: 1px solid var(--panel-edge); }
+  .battle-text { font-size: clamp(1rem, 5dvh, 1.1rem); line-height: 1.16; }
   .command-menu { order: 0; border-bottom: 0; }
   .command-menu .cmd { min-height: 44px; }
   .records-bar { padding-top: 4px; gap: 4px; }
@@ -338,5 +346,5 @@
   .hud { grid-template-columns: 1fr; }
   .hud-xp-block { border-top: 1px solid var(--panel-edge); border-left: 0; }
   .battle-stage { min-height: 125px; padding: 8px; }
-  .dialog-box { min-height: 100px; }
+  .battle-text { font-size: 1rem; }
 }
