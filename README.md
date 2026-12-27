@@ -26,7 +26,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - **Motion** controls under Settings → Display: On, Off, or Device
 - **Combat hints** on early fights · see [Combat hints](#combat-hints) below
 - **Mid-run save** · refresh and your fight continues (with a “restored” message)
-- Responsive battle screen centered in the available space, with browser safe-area support
+- Responsive battle screen in portrait or landscape, with browser safe-area support; rotate without losing progress
 - Settings apply and save immediately when selected
 - Retro **CRT scanlines** · subtle in both light and dark mode
 - Title screen credits Bunhouse Labs

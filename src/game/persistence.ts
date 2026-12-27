@@ -6,6 +6,7 @@ import { applyFoeColorTheme, applyHeroColorTheme, ensureFoeColorDistinctFromHero
 import { CAMPAIGN_WAVES, DEFAULT_HERO_EMOJI, PENDING_CONFIRM_OPTIONS, SKIP_EXIT_FLUSH_KEY } from "./constants.js";
 import { FOES_BY_ID, FOE_IDS, HERO_EMOJIS } from "./data.js";
 import { el } from "./dom.js";
+import { activateModal, deactivateModal } from "./modal-focus.js";
 import { restoreFoeOrder, restoreFoeQueueState, normalizeFoeColorTheme, syncPlayerForCurrentWave, refreshFoeStatsPreservingHp } from "./foe-queue.js";
 import { getHeroLabelForEmoji, isHeroColorTheme, readHeroNameFromSetup } from "./hero-setup.js";
 import {
@@ -102,6 +103,7 @@ export function applyConfirmOptions(options: ConfirmOptions): void {
   el.confirmCancel.textContent = options.cancelLabel ?? "Cancel";
   el.confirmOverlay.classList.toggle("confirm-danger", options.danger ?? false);
   el.confirmOverlay.classList.remove("hidden");
+  activateModal(el.confirmOverlay);
 }
 
 export function persistPendingConfirm(kind: PendingConfirmKind | null): void {
@@ -124,6 +126,7 @@ export function presentConfirm(
     gameState.confirmResolve = (confirmed) => {
       persistPendingConfirm(null);
       el.confirmOverlay.classList.add("hidden");
+      deactivateModal(el.confirmOverlay);
       el.confirmOverlay.classList.remove("confirm-danger");
       gameState.confirmResolve = null;
       if (confirmed) {

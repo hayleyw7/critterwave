@@ -44,8 +44,13 @@
 }
 
 .game-over.game-victory {
-  background: var(--overlay-scrim-victory);
-  backdrop-filter: blur(2px);
+  background: var(--bg-deep);
+  backdrop-filter: none;
+}
+
+/* The result heading is a programmatic focus target, not a control. */
+.game-over-tag:focus {
+  outline: none;
 }
 
 .victory-emoji-layer {
@@ -162,9 +167,14 @@ html[data-theme="light"] .game-over:not(.game-victory) .game-over-panel {
 }
 
 .game-over-log-entry {
+  --entry-foe-text: var(--entry-foe-text-dark);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+}
+
+html[data-theme="light"] .game-over-log-entry {
+  --entry-foe-text: var(--entry-foe-text-light);
 }
 
 .game-over-log-entry .battle-player,

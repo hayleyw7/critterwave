@@ -10,7 +10,7 @@ export function isMobileHeroPickerViewport(
   matches: (query: string) => boolean = (query) =>
     typeof window !== "undefined" && window.matchMedia(query).matches
 ): boolean {
-  return matches(MOBILE_HERO_PICKER_MEDIA);
+  return matches(MOBILE_HERO_PICKER_MEDIA) || matches("(pointer: coarse) and (hover: none)");
 }
 
 export function isHeroEmojiHiddenInPicker(emoji: string, mobile: boolean): boolean {
@@ -28,11 +28,16 @@ export function heroPickerEmojisForViewport(
 
 export function trimHeroPickerEmojisToFullRows(
   emojis: readonly string[],
-  columnCount: number
+  columnCount: number,
+  preferredEmoji?: string
 ): string[] {
   const columns = Math.max(1, columnCount);
   const trimmedLength = emojis.length - (emojis.length % columns);
-  return emojis.slice(0, trimmedLength);
+  const trimmed = emojis.slice(0, trimmedLength);
+  if (preferredEmoji && trimmed.length && emojis.includes(preferredEmoji) && !trimmed.includes(preferredEmoji)) {
+    trimmed[trimmed.length - 1] = preferredEmoji;
+  }
+  return trimmed;
 }
 
 export function estimateHeroPickerColumnCount(
