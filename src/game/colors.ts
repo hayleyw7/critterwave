@@ -46,7 +46,7 @@ export function applyCardHypeStatColors(
 ): void {
   panel.style.setProperty(
     `--${varPrefix}-hype-text`,
-    `color-mix(in srgb, ${colors.accent} 55%, ${colors.dark})`
+    colors.hypeText
   );
 }
 

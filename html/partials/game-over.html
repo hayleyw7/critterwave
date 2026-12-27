@@ -1,4 +1,4 @@
-        <div class="game-over hidden" id="game-over">
+        <div class="game-over hidden" id="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-tag" aria-describedby="game-over-summary">
           <div
             class="victory-emoji-layer hidden"
             id="victory-emoji-layer"
@@ -6,7 +6,7 @@
           ></div>
           <div class="game-over-panel">
             <p class="victory-trophy" id="victory-trophy" aria-hidden="true">🏆</p>
-            <p class="game-over-tag" id="game-over-tag">GAME OVER</p>
+            <p class="game-over-tag" id="game-over-tag" tabindex="-1">GAME OVER</p>
             <p id="game-over-summary"></p>
             <details class="game-over-log">
               <summary>Battle Log</summary>

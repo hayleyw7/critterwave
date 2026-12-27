@@ -17,6 +17,7 @@ import { applyHeroColorTheme } from "./colors.js";
 import { CAMPAIGN_WAVES, SKIP_EXIT_FLUSH_KEY } from "./constants.js";
 import { FOES, HEROES } from "./data.js";
 import { el } from "./dom.js";
+import { activateModal, deactivateModal, trapModalTab } from "./modal-focus.js";
 import { persist, persistStatsOnly, persistSetupDraft, loadSave, loadSnapshot, applySnapshot, setConfirmActions, bindConfirmDialog, bindPageExitPersist, restorePendingConfirmIfNeeded, withSaveMeta, presentConfirm } from "./persistence.js";
 import { clearLegacyCampaignBackup, migrateLegacyStorageKey, writeSaveJson } from "./save-io.js";
 import { resolveHeroColorTheme, resolveSavedHeroName, getHeroLabelForEmoji, readHeroNameFromSetup } from "./hero-setup.js";
@@ -490,6 +491,8 @@ export function showSetup(): void {
   updateSetupStartButton();
   el.setupOverlay.classList.remove("hidden");
   el.gameShell.classList.add("setup-active");
+  activateModal(el.setupOverlay);
+  el.heroPicker.querySelector<HTMLElement>(".emoji-pick.selected")?.focus({ preventScroll: true });
   persistSetupDraft();
 }
 
@@ -497,6 +500,7 @@ export function hideSetup(): void {
   closeHeroColorPopup();
   unbindHeroPickerViewportListener();
   el.setupOverlay.classList.add("hidden");
+  deactivateModal(el.setupOverlay);
   el.gameShell.classList.remove("setup-active");
 }
 
@@ -529,6 +533,7 @@ export function applyNewRun(): void {
   gameState.isNewRecord = false;
   stopVictoryCelebration(el.victoryEmojiLayer);
   el.gameOver.classList.add("hidden");
+  deactivateModal(el.gameOver);
   showSetup();
 }
 
@@ -608,11 +613,12 @@ export function bindActions(): void {
         onRun();
         break;
     }
-    target.blur();
+    if (event instanceof MouseEvent && event.detail > 0) target.blur();
   });
 
   el.restartBtn.addEventListener("click", () => {
     resetGame();
+    el.attackBtn.focus({ preventScroll: true });
   });
 
   el.quitBtn.addEventListener("click", () => {
@@ -665,6 +671,7 @@ export function bindActions(): void {
           render();
           persist();
         }
+        el.attackBtn.focus({ preventScroll: true });
       } finally {
         done();
         startingFight = false;
@@ -733,6 +740,7 @@ export async function beginGame(): Promise<void> {
 export function finishBoot(): void {
   requestAnimationFrame(() => {
     document.body.classList.remove("is-booting");
+    if (!el.gameOver.classList.contains("hidden") && !el.gameOver.closest("[inert]")) el.gameOverTag.focus({ preventScroll: true });
   });
 }
 
@@ -758,6 +766,7 @@ export async function init(): Promise<void> {
     soundMuted: save.soundMuted,
   });
   updateSetupSubtitle();
+  document.addEventListener("keydown", trapModalTab);
   bindConfirmDialog();
   bindHelpDialog();
   bindCombatTeachPopupDismissal();

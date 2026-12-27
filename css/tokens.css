@@ -239,8 +239,8 @@ html[data-theme="light"] {
   --title-shadow-glow: none;
   --cmd-attack-text: var(--color-rose-900);
   --cmd-heal-text: var(--color-green-900);
-  --cmd-dance-text: var(--color-blue-800);
-  --cmd-run-text: var(--color-orange-800);
+  --cmd-dance-text: #18358e;
+  --cmd-run-text: #593900;
   --confirm-danger-text: var(--color-rose-200);
   --confirm-danger-shadow: var(--color-rose-700);
   --meta-danger-hover-text: var(--danger);
@@ -263,7 +263,7 @@ html[data-theme="light"] {
   --hint-flash-heal-text: var(--teach-popup-text);
   --hint-flash-dance-text: var(--color-purple-700);
   --setup-select-glow: rgba(253, 224, 71, 0.45);
-  --hype-maxed-text: var(--panel-edge);
+  --hype-maxed-text: var(--color-purple-700);
   --hype-maxed-glow: 0 0 8px rgba(253, 224, 71, 0.75);
   --focus-ring: var(--color-yellow-300);
   --hp-inset-shadow: var(--panel-edge);

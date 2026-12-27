@@ -162,9 +162,14 @@ html[data-theme="light"] .game-over:not(.game-victory) .game-over-panel {
 }
 
 .game-over-log-entry {
+  --entry-foe-text: var(--entry-foe-text-dark);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+}
+
+html[data-theme="light"] .game-over-log-entry {
+  --entry-foe-text: var(--entry-foe-text-light);
 }
 
 .game-over-log-entry .battle-player,

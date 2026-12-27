@@ -7,6 +7,7 @@ import { stopVictoryCelebration } from "../ui/victory-celebration.js";
 import { renderGameOverBattleLog } from "./battle-log.js";
 import { applyFoeColorTheme, applyHeroColorTheme } from "./colors.js";
 import { el } from "./dom.js";
+import { activateModal, deactivateModal } from "./modal-focus.js";
 import { syncFirstHypeFlashes, renderHypeMeter } from "./hype-ui.js";
 import { gameState } from "./state.js";
 import { canFleeCurrentWave, getCampaignLength, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
@@ -88,11 +89,15 @@ export function render(): void {
     stopVictoryCelebration(el.victoryEmojiLayer);
   }
   el.gameOver.classList.toggle("hidden", !inEndScreen);
+  if (!inEndScreen) deactivateModal(el.gameOver);
   el.gameOver.classList.toggle("game-victory", gameState.phase === "victory");
   el.gameOverTag.textContent = gameState.phase === "victory" ? "YOU WIN!" : "GAME OVER";
   el.restartLabel.textContent = gameState.phase === "victory" ? "Play Again?" : "Try Again?";
   el.gameOverLog.open = false;
   renderGameOverBattleLog();
+  if (inEndScreen && activateModal(el.gameOver)) {
+    el.gameOverTag.focus({ preventScroll: true });
+  }
   el.actions.classList.toggle("hidden", inEndScreen);
   const runBtn = el.runBtn as HTMLButtonElement;
   runBtn.disabled = !canFleeCurrentWave();

@@ -154,10 +154,10 @@
       </div>
     </div>
 
-    <div class="character-setup hidden" id="character-setup">
+    <div class="character-setup hidden" id="character-setup" role="dialog" aria-modal="true" aria-labelledby="setup-title">
       <div class="setup-panel">
         <div class="setup-fields">
-          <h2 class="setup-title mobile-stack">
+          <h2 class="setup-title mobile-stack" id="setup-title">
             <span class="mobile-stack-part">Which critter</span> <span class="mobile-stack-part">are you?</span>
           </h2>
           <p class="setup-subtitle" id="setup-subtitle"></p>
@@ -188,7 +188,7 @@
                   class="setup-color-toggle"
                   aria-controls="hero-color-popup"
                   aria-expanded="false"
-                  aria-labelledby="hero-color-label"
+                  aria-label="Card color"
                 >
                   <span class="setup-color-toggle-swatch" aria-hidden="true"></span>
                 </button>
@@ -388,7 +388,7 @@
           </nav>
         </div>
 
-        <div class="game-over hidden" id="game-over">
+        <div class="game-over hidden" id="game-over" role="dialog" aria-modal="true" aria-labelledby="game-over-tag" aria-describedby="game-over-summary">
           <div
             class="victory-emoji-layer hidden"
             id="victory-emoji-layer"
@@ -396,7 +396,7 @@
           ></div>
           <div class="game-over-panel">
             <p class="victory-trophy" id="victory-trophy" aria-hidden="true">🏆</p>
-            <p class="game-over-tag" id="game-over-tag">GAME OVER</p>
+            <p class="game-over-tag" id="game-over-tag" tabindex="-1">GAME OVER</p>
             <p id="game-over-summary"></p>
             <details class="game-over-log">
               <summary>Battle Log</summary>
@@ -453,6 +453,6 @@
       </footer>
     </div>
 
-    <script type="module" src="js/game.js?v=1798356276035"></script>
+    <script type="module" src="js/game.js?v=1798362071263"></script>
   </body>
 </html>

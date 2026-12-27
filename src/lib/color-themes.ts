@@ -3,6 +3,7 @@ export const COLOR_THEMES = [
     id: "green",
     label: "Green",
     accent: "#4ade80",
+    hypeText: "#86efac",
     dark: "#166534",
     plateText: "#dcfce7",
     panelBg: "rgba(22, 101, 52, 0.22)",
@@ -15,6 +16,7 @@ export const COLOR_THEMES = [
     id: "amber",
     label: "Gold",
     accent: "#facc15",
+    hypeText: "#fde047",
     dark: "#854d0e",
     plateText: "#fef9c3",
     panelBg: "rgba(133, 77, 14, 0.22)",
@@ -27,6 +29,7 @@ export const COLOR_THEMES = [
     id: "rose",
     label: "Rose",
     accent: "#fb7185",
+    hypeText: "#fda4af",
     dark: "#881337",
     plateText: "#ffe4e6",
     panelBg: "rgba(136, 19, 55, 0.22)",
@@ -39,6 +42,7 @@ export const COLOR_THEMES = [
     id: "sky",
     label: "Sky",
     accent: "#38bdf8",
+    hypeText: "#7dd3fc",
     dark: "#0c4a6e",
     plateText: "#e0f2fe",
     panelBg: "rgba(12, 74, 110, 0.22)",
@@ -51,6 +55,7 @@ export const COLOR_THEMES = [
     id: "coral",
     label: "Coral",
     accent: "#fb923c",
+    hypeText: "#fdba74",
     dark: "#9a3412",
     plateText: "#ffedd5",
     panelBg: "rgba(154, 52, 18, 0.22)",
@@ -63,6 +68,7 @@ export const COLOR_THEMES = [
     id: "fuchsia",
     label: "Pink",
     accent: "#f06ec8",
+    hypeText: "#f9a8d4",
     dark: "#9d2466",
     plateText: "#fce7f3",
     panelBg: "rgba(157, 36, 102, 0.22)",
@@ -85,6 +91,7 @@ export type ColorThemeDefinition = (typeof COLOR_THEMES)[number];
 
 export type ColorThemeSurfaces = {
   accent: string;
+  hypeText: string;
   dark: string;
   panelBg: string;
   plateBg: string;
@@ -121,6 +128,7 @@ export function colorThemeSurfaces(
   if (mode === "dark") {
     return {
       accent: theme.accent,
+      hypeText: theme.hypeText,
       dark: theme.dark,
       panelBg: theme.panelBg,
       plateBg: theme.plateBg,
@@ -133,10 +141,11 @@ export function colorThemeSurfaces(
 
   return {
     accent: theme.accent,
+    hypeText: theme.id === "fuchsia" ? "#90205c" : theme.dark,
     dark: theme.dark,
     panelBg: `color-mix(in srgb, ${theme.accent} 14%, var(--panel))`,
     plateBg: `color-mix(in srgb, ${theme.accent} 50%, #ffffff)`,
-    plateText: theme.dark,
+    plateText: theme.id === "fuchsia" ? "#90205c" : theme.dark,
     hpWrapBg: `color-mix(in srgb, ${theme.accent} 26%, #ffffff)`,
     divider: accentTint(theme.accent, 0.5),
     buffBg: accentTint(theme.accent, 0.38),

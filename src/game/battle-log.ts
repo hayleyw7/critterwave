@@ -62,11 +62,9 @@ export function renderGameOverBattleLog(): void {
     item.className = entry.title
       ? "game-over-log-entry game-over-log-entry-title"
       : "game-over-log-entry";
-    const colors = colorThemeSurfaces(getColorTheme(entry.foeColorTheme), gameState.currentColorMode);
-    item.style.setProperty(
-      "--entry-foe-text",
-      gameState.currentColorMode === "dark" ? colors.accent : colors.plateText
-    );
+    const theme = getColorTheme(entry.foeColorTheme);
+    item.style.setProperty("--entry-foe-text-dark", theme.accent);
+    item.style.setProperty("--entry-foe-text-light", colorThemeSurfaces(theme, "light").plateText);
     if (entry.title) {
       const meta = document.createElement("div");
       meta.className = "game-over-log-meta";
