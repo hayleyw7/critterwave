@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
 import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
-import { clickFooterMenuButton, openMoreOptions } from "./helpers/app.js";
+import { clickFooterMenuButton } from "./helpers/app.js";
 
   test("high score lives in the footer not the top hud", async ({ page }) => {
     await startFreshRun(page);
@@ -16,15 +16,12 @@ import { clickFooterMenuButton, openMoreOptions } from "./helpers/app.js";
     await expect(page.getByText("Best", { exact: true })).toBeVisible();
     await expect(page.getByText("Runs", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "How to play" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "New Run and data options" })).toBeVisible();
-    await openMoreOptions(page);
-    await expect(page.getByRole("button", { name: "New Run", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "New Run" })).toBeVisible();
+    await page.getByRole("button", { name: "New Run", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Start a new run?" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("button", { name: "New Run", exact: true })).toBeHidden();
-    await openMoreOptions(page);
-    await page.locator("#battle-text").click();
-    await expect(page.getByRole("button", { name: "New Run", exact: true })).toBeHidden();
+    await expect(page.locator("#confirm-overlay")).toBeHidden();
     await expect(page.locator(".records-stat-label--long").first()).toBeHidden();
     await expect(page.locator(".records-stat-label--short").first()).toBeVisible();
   });
@@ -35,7 +32,7 @@ import { clickFooterMenuButton, openMoreOptions } from "./helpers/app.js";
     await expect(page.locator("#help-overlay")).toBeVisible();
     await expect(page.getByRole("heading", { name: "How to Play" })).toBeVisible();
     await expect(page.locator("#help-overlay")).toContainText("Dance");
-    await expect(page.locator(".help-goal")).toHaveText("Defeat 100 waves of critters!");
+    await expect(page.locator(".help-goal")).toHaveText("Defeat 30 waves of critters!");
     await page.reload();
     await expect(page.locator("#help-overlay")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -48,7 +45,9 @@ import { clickFooterMenuButton, openMoreOptions } from "./helpers/app.js";
     await startFreshRun(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-    await page.getByRole("button", { name: "Switch to light mode" }).click();
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator('input[name="game-theme"][value="light"]').check();
+    await page.getByRole("button", { name: "Close settings" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
       "href",
@@ -68,56 +67,49 @@ import { clickFooterMenuButton, openMoreOptions } from "./helpers/app.js";
       "href",
       /site-light\.webmanifest$/
     );
-    await expect(page.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
   });
 
 test.describe("ui labels", () => {
-  test("music and sound effects mute directly from high and cycle through low and medium", async ({ page }) => {
+  test("independent levels and global mute restore prior settings even after reload", async ({ page }) => {
     await startFreshRun(page);
-    await page.getByRole("button", { name: "Sound options" }).click();
-
-    const music = page.locator("#music-level-btn");
-    const sfx = page.locator("#sfx-level-btn");
-    await expect(music).toHaveText("Music: High");
-    await music.click();
-    await expect(music).toHaveText("Music: Off");
-    await expect(music).toHaveAttribute("aria-pressed", "false");
-    await music.click();
-    await expect(music).toHaveText("Music: Low");
-    await music.click();
-    await expect(music).toHaveText("Music: Medium");
+    const settings = () => page.getByRole("button", { name: "Settings", exact: true }).click();
+    const close = () => page.getByRole("button", { name: "Close settings" }).click();
+    const level = (channel: string, value: string) => page.locator(`input[name="game-${channel}"][value="${value}"]`);
+    await settings();
+    await level("music", "low").check();
+    await level("sfx", "high").check();
+    await close();
+    await page.getByRole("button", { name: "Mute sound", exact: true }).click();
+    await settings();
+    await expect(level("music", "off")).toBeChecked();
+    await expect(level("sfx", "off")).toBeChecked();
+    await close();
     await page.reload();
-    await page.getByRole("button", { name: "Sound options" }).click();
-    await expect(music).toHaveText("Music: Medium");
-    await music.click();
-    await expect(music).toHaveText("Music: High");
-
-    await expect(sfx).toHaveText("SFX: High");
-    await sfx.click();
-    await expect(sfx).toHaveText("SFX: Off");
-    await expect(sfx).toHaveAttribute("aria-pressed", "false");
-    await sfx.click();
-    await expect(sfx).toHaveText("SFX: Low");
-    await sfx.click();
-    await expect(sfx).toHaveText("SFX: Medium");
+    await page.getByRole("button", { name: "Unmute sound", exact: true }).click();
+    await settings();
+    await expect(level("music", "low")).toBeChecked();
+    await expect(level("sfx", "high")).toBeChecked();
+    await page.locator('input[name="game-theme"][value="device"]').check();
+    await page.emulateMedia({colorScheme: "light"});
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.emulateMedia({colorScheme: "dark"});
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
-    await page.getByRole("button", { name: "Sound options" }).click();
-    await expect(sfx).toHaveText("SFX: Medium");
-    await sfx.click();
-    await expect(sfx).toHaveText("SFX: High");
+    await expect(page.locator('input[name="game-theme"][value="device"]')).toBeChecked();
   });
 
   test("shows high score and new run labels", async ({ page }) => {
     await startFreshRun(page);
     await expect(page.getByText("High Score", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "New Run and data options" }).click();
-    await expect(page.getByRole("button", { name: "New Run", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "New Run", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Start a new run?" })).toBeVisible();
   });
 
   test("shows title case footer and restart labels", async ({ page }) => {
     await startFreshRun(page);
     await expect(page.getByText("Runs Played")).toBeVisible();
-    await expect(page.getByRole("button", { name: "New Run and data options" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "New Run" })).toBeVisible();
     await patchSaveSnapshot(page, {
       player: { hp: 1, maxHp: 20 },
       foe: { attack: 20 },
@@ -132,30 +124,21 @@ test.describe("ui labels", () => {
 });
 
 
-test("New Run and Clear Data hover fills retain the right opacity for each theme", async ({ page }) => {
+test("Clear Data is a borderless theme-aware button", async ({ page }) => {
   await startFreshRun(page);
-  const menu = page.getByRole("button", { name: "New Run and data options" });
-  await menu.click();
-  const colors = [];
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const clear = page.getByRole("button", { name: "Clear Data", exact: true });
   for (const theme of ["dark", "light"]) {
-    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
-    for (const label of ["New Run", "Clear Data"]) {
-      const button = page.getByRole("button", { name: label, exact: true });
-      await button.hover();
-      const rgba = await button.evaluate(el => {
-        const ctx = document.createElement("canvas").getContext("2d")!;
-        ctx.fillStyle = getComputedStyle(el).backgroundColor;
-        ctx.fillRect(0, 0, 1, 1);
-        return [...ctx.getImageData(0, 0, 1, 1).data];
-      });
-      if (theme === "dark") expect(rgba[3]).toBe(255);
-      else expect(rgba[3]! / 255).toBeCloseTo(label === "New Run" ? 0.14 : 0.18, 2);
-      colors.push(rgba);
-      await button.focus();
-      await expect(button).toBeFocused();
-    }
-    expect(colors.at(-1)).not.toEqual(colors.at(-2));
+    await page.locator(`input[name="game-theme"][value="${theme}"]`).check();
+    await expect(clear).toHaveCSS("border-top-width", "0px");
+    await expect(clear).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   }
+  await clear.click();
+  await expect(page.locator("#settings-overlay")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Delete everything?" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("#settings-overlay")).toBeVisible();
+  await expect(clear).toBeFocused();
 });
 
 

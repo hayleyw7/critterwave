@@ -11,7 +11,7 @@ test.describe("combat hints — button glow", () => {
       page.getByRole("heading", { name: "Which critter are you?" })
     ).toBeVisible();
     await expect(page.locator("#setup-subtitle")).toContainText(
-      /Defeat all 100 waves to win!/i
+      /Defeat all 30 waves to win!/i
     );
 
     await startFreshRun(page);
@@ -74,7 +74,7 @@ test.describe("combat hints — button glow", () => {
     await expect(page.locator("#cmd-run")).toHaveAttribute("data-combat-hint", "on");
     await expect(page.locator("#cmd-run-teach")).toBeVisible();
     await expect(page.locator("#cmd-run-teach")).toContainText(
-      /Run away — heal a little, face the next foe, and lose all HYPE\./i
+      /Run away — skip this foe permanently, heal a little, and lose all HYPE\./i
     );
   });
 
@@ -92,7 +92,7 @@ test.describe("combat hints — button glow", () => {
     await expect(page.locator("#cmd-run")).toHaveAttribute("data-combat-hint", "on");
     await expect(page.locator("#cmd-run-teach")).toBeVisible();
     await expect(page.locator("#cmd-run-teach")).toContainText(
-      /Run away — heal a little, face the next foe, and lose all HYPE\./i
+      /Run away — skip this foe permanently, heal a little, and lose all HYPE\./i
     );
     await expect(page.locator("#cmd-heal")).toHaveAttribute("data-combat-hint", "off");
 

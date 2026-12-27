@@ -1,9 +1,9 @@
-export const CAMPAIGN_WAVE_COUNT = 100;
+export const CAMPAIGN_WAVE_COUNT = 30;
 export const HERO_NAME_MAX_LENGTH = 16;
 export const HYPE_ATTACK_PER_LEVEL = 1;
 export const HYPE_MAX = 5;
 export const LEVEL_COUNT = 10;
-export const WAVES_PER_LEVEL = 10;
+export const WAVES_PER_LEVEL = 3;
 
 export const BASE_PLAYER_MAX_HP = 20;
 export const BASE_PLAYER_ATTACK = 5;
@@ -107,7 +107,7 @@ export function restoreFoeOrder(
     const restored = ids
       .map((id) => byId.get(id))
       .filter((f): f is FoeTemplate => !!f && f.emoji !== heroEmoji);
-    if (restored.length === expected.length) {
+    if (restored.length === expected.length && new Set(restored.map(f => f.id)).size === expected.length) {
       return restored;
     }
   }
@@ -153,7 +153,7 @@ export function playerStatsForWave(wave: number): PlayerCombatStats {
   return playerStatsForLevel(playerLevelForWave(wave));
 }
 
-/** True when clearing wave 10, 20, … — XP bar fills before the next level band. */
+/** True when clearing wave 3, 6, … — XP bar fills before the next level band. */
 export function isLevelBandFinale(
   completedWave: number,
   campaignLength: number = CAMPAIGN_WAVE_COUNT
@@ -201,7 +201,7 @@ export function refreshWaveFoeFromTemplate(
   };
 }
 
-/** XP toward the next level-up — 0% on wave 1, 90% on wave 10 (last mob of the band), level up at 11. */
+/** XP toward the next level-up — 0% on wave 1, 67% on wave 3 (last foe of the band), level up at 4. */
 export function xpProgressForWave(wave: number): { current: number; max: number } {
   const max = WAVES_PER_LEVEL;
   const current = (Math.max(1, wave) - 1) % max;
@@ -318,41 +318,25 @@ export function buildQueueCycleFromWave(
   return [...ids.slice(start), ...ids.slice(0, start)];
 }
 
+/** Consume defeated foes; never recycle a queue in the same run. */
 export function advanceFoeQueueAfterVictory(
   queue: readonly string[],
-  deferred: readonly string[],
-  foeOrder: readonly FoeTemplate[],
-  nextWave: number
+  skipped: readonly string[],
+  _foeOrder: readonly FoeTemplate[],
+  _nextWave: number
 ): { queue: string[]; deferred: string[] } {
-  let nextQueue = queue.slice(1);
-  let nextDeferred = [...deferred];
-  if (nextQueue.length === 0 && nextDeferred.length > 0) {
-    nextQueue = [...nextDeferred];
-    nextDeferred = [];
-  }
-  if (nextQueue.length === 0) {
-    nextQueue = buildQueueCycleFromWave(foeOrder, nextWave);
-  }
-  return { queue: nextQueue, deferred: nextDeferred };
+  return { queue: queue.slice(1), deferred: [...skipped] };
 }
 
+/** Permanently skip the current foe, keeping its id for saved-run history. */
 export function advanceFoeQueueAfterFlee(
   queue: readonly string[],
-  deferred: readonly string[],
+  skipped: readonly string[],
   fledId: string,
-  foeOrder: readonly FoeTemplate[],
-  wave: number
+  _foeOrder: readonly FoeTemplate[],
+  _wave: number
 ): { queue: string[]; deferred: string[] } {
-  let nextDeferred = [...deferred, fledId];
-  let nextQueue = queue.slice(1);
-  if (nextQueue.length === 0 && nextDeferred.length > 0) {
-    nextQueue = [...nextDeferred];
-    nextDeferred = [];
-  }
-  if (nextQueue.length === 0) {
-    nextQueue = buildQueueCycleFromWave(foeOrder, wave);
-  }
-  return { queue: nextQueue, deferred: nextDeferred };
+  return { queue: queue.slice(1), deferred: [...new Set([...skipped, fledId])] };
 }
 
 export function makeFoeFromQueueHead(
@@ -503,6 +487,10 @@ export function effectiveAttack(baseAttack: number, hypeLevel: number): number {
   return baseAttack + hypeAttackBonus(hypeLevel);
 }
 
-export function canFleeWave(wave: number, campaignLength = CAMPAIGN_WAVE_COUNT): boolean {
-  return wave < campaignLength;
+export function canFleeWave(
+  wave: number,
+  campaignLength = CAMPAIGN_WAVE_COUNT,
+  remainingFoes = Number.POSITIVE_INFINITY
+): boolean {
+  return wave < campaignLength && remainingFoes > campaignLength - wave + 1;
 }

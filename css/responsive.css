@@ -1,9 +1,10 @@
 @media (max-width: 480px) {
   .game-shell {
     padding: var(--space-2);
-    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-    padding-left: max(var(--space-2), env(safe-area-inset-left, 0px));
-    padding-right: max(var(--space-2), env(safe-area-inset-right, 0px));
+    padding-top: calc(var(--space-2) + var(--safe-top));
+    padding-bottom: calc(var(--space-2) + var(--safe-bottom));
+    padding-left: max(var(--space-2), var(--safe-left));
+    padding-right: max(var(--space-2), var(--safe-right));
     gap: var(--space-2);
   }
 
@@ -221,4 +222,19 @@
   .dialog-box {
     min-height: 13rem;
   }
+}
+
+/* Center the game vertically in the available phone viewport. Auto margins become zero on short screens, keeping the top reachable. */
+@media (max-width: 615px) {
+  body { display: flex; flex-direction: column; }
+  .game-shell { width: 100%; margin-block: auto; }
+}
+/* The title type has extra visual whitespace above the glyphs. On roomy
+   portrait screens compensate by padding beneath the footer, centering the
+   visible title-to-footer group inside the independently measured system bars. */
+@media (max-width: 615px) and (min-height: 760px) {
+  .game-shell { padding-bottom: calc(var(--safe-bottom) + var(--space-3) + 16px); }
+}
+@media (max-width: 480px) and (min-height: 760px) {
+  .game-shell { padding-bottom: calc(var(--safe-bottom) + var(--space-2) + 16px); }
 }

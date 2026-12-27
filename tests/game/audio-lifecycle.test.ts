@@ -2,7 +2,7 @@
  * @vitest-environment happy-dom
  */
 import { expect, it, vi } from "vitest";
-import { cycleMusicLevel, initAudioFromSave, syncBgmForPhase, unlockAudio } from "../../src/game/audio.js";
+import { setChannelLevel, toggleGlobalMute, initAudioFromSave, syncBgmForPhase, unlockAudio } from "../../src/game/audio.js";
 import { el } from "../../src/game/dom.js";
 
 it("pauses queued audio and its scheduler while hidden, then resumes without changing preferences", async () => {
@@ -58,7 +58,7 @@ it("pauses queued audio and its scheduler while hidden, then resumes without cha
     expect(context.state).toBe("running");
     expect(master.gain.value).toBe(1);
     expect(music.gain.value).toBe(volume);
-    expect(el.musicLevelBtn.textContent).toBe("Music: Low");
+    expect(document.querySelector<HTMLInputElement>('input[name="game-music"]:checked')?.value).toBe("low");
     expect(vi.getTimerCount()).toBe(1);
 
     window.dispatchEvent(new Event("pagehide"));
@@ -68,10 +68,13 @@ it("pauses queued audio and its scheduler while hidden, then resumes without cha
     await Promise.resolve();
     expect(vi.getTimerCount()).toBe(1);
 
-    cycleMusicLevel();
-    cycleMusicLevel();
-    cycleMusicLevel();
-    expect(el.musicLevelBtn.textContent).toBe("Music: Off");
+    toggleGlobalMute();
+    expect(document.querySelector<HTMLInputElement>('input[name="game-music"]:checked')?.value).toBe("off");
+    expect(master.gain.value).toBe(0);
+    toggleGlobalMute();
+    expect(music.gain.value).toBe(volume);
+    expect(document.querySelector<HTMLInputElement>('input[name="game-music"]:checked')?.value).toBe("low");
+    setChannelLevel("music", "off");
     setHidden(true);
     setHidden(false);
     await Promise.resolve();

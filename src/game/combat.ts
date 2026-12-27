@@ -50,7 +50,7 @@ import {
 import { render } from "./presentation.js";
 import { syncCombatHintClasses } from "./teach-popups.js";
 import { gameState } from "./state.js";
-import { getCampaignLength, getHealMax, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
+import { canFleeCurrentWave, getCampaignLength, getHealMax, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
 
 export function combatGateState(): CombatGateState {
   return {
@@ -733,8 +733,10 @@ export function onRun(): void {
   if (generation === null) return;
   const currentFoe = gameState.foe!;
 
-  if (gameState.wave >= getCampaignLength()) {
-    logLine("No fleeing the final foe!", "info", "Run");
+  if (!canFleeCurrentWave()) {
+    logLine(gameState.wave >= getCampaignLength()
+      ? "No fleeing the final foe!"
+      : "No more foes can be skipped.", "info", "Run");
     finishCombatAction(generation);
     return;
   }

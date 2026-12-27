@@ -141,10 +141,10 @@ describe("restoreFoeOrder", () => {
 describe("level progression", () => {
   it("maps waves to player levels 1-10", () => {
     expect(playerLevelForWave(1)).toBe(1);
-    expect(playerLevelForWave(10)).toBe(1);
-    expect(playerLevelForWave(11)).toBe(2);
-    expect(playerLevelForWave(21)).toBe(3);
-    expect(playerLevelForWave(100)).toBe(10);
+    expect(playerLevelForWave(3)).toBe(1);
+    expect(playerLevelForWave(4)).toBe(2);
+    expect(playerLevelForWave(7)).toBe(3);
+    expect(playerLevelForWave(30)).toBe(10);
   });
 
   it("clamps battle levels to the campaign cap", () => {
@@ -169,34 +169,34 @@ describe("level progression", () => {
 
   it("derives wave stats from the wave band", () => {
     expect(playerStatsForWave(1)).toEqual(playerStatsForLevel(1));
-    expect(playerStatsForWave(15).level).toBe(2);
-    expect(playerStatsForWave(15).maxHp).toBe(23);
+    expect(playerStatsForWave(5).level).toBe(2);
+    expect(playerStatsForWave(5).maxHp).toBe(23);
   });
 
-  it("tracks xp progress within each 10-wave band", () => {
-    expect(WAVES_PER_LEVEL).toBe(10);
-    expect(xpProgressForWave(1)).toEqual({ current: 0, max: 10 });
+  it("tracks xp progress within each 3-wave band", () => {
+    expect(WAVES_PER_LEVEL).toBe(3);
+    expect(xpProgressForWave(1)).toEqual({ current: 0, max: 3 });
     expect(xpPercentForWave(1)).toBe(0);
-    expect(xpProgressForWave(10)).toEqual({ current: 9, max: 10 });
-    expect(xpPercentForWave(10)).toBe(90);
-    expect(xpProgressForWave(11)).toEqual({ current: 0, max: 10 });
-    expect(xpPercentForWave(11)).toBe(0);
-    expect(xpProgressForWave(20)).toEqual({ current: 9, max: 10 });
-    expect(xpPercentForWave(20)).toBe(90);
-    expect(xpPercentForWave(100)).toBe(90);
+    expect(xpProgressForWave(3)).toEqual({ current: 2, max: 3 });
+    expect(xpPercentForWave(3)).toBe(67);
+    expect(xpProgressForWave(4)).toEqual({ current: 0, max: 3 });
+    expect(xpPercentForWave(4)).toBe(0);
+    expect(xpProgressForWave(6)).toEqual({ current: 2, max: 3 });
+    expect(xpPercentForWave(6)).toBe(67);
+    expect(xpPercentForWave(30)).toBe(67);
   });
 
   it("shows a full xp bar on the campaign victory screen", () => {
-    expect(xpPercentForDisplay(100, "victory")).toBe(100);
-    expect(xpProgressForDisplay(100, "victory")).toEqual({ current: 10, max: 10 });
-    expect(xpPercentForDisplay(100, "combat")).toBe(90);
+    expect(xpPercentForDisplay(30, "victory")).toBe(100);
+    expect(xpProgressForDisplay(30, "victory")).toEqual({ current: 3, max: 3 });
+    expect(xpPercentForDisplay(30, "combat")).toBe(67);
   });
 
   it("flags level-band finales before the campaign ends", () => {
-    expect(isLevelBandFinale(10)).toBe(true);
-    expect(isLevelBandFinale(20)).toBe(true);
-    expect(isLevelBandFinale(9)).toBe(false);
-    expect(isLevelBandFinale(11)).toBe(false);
+    expect(isLevelBandFinale(3)).toBe(true);
+    expect(isLevelBandFinale(6)).toBe(true);
+    expect(isLevelBandFinale(2)).toBe(false);
+    expect(isLevelBandFinale(4)).toBe(false);
     expect(isLevelBandFinale(CAMPAIGN_WAVE_COUNT)).toBe(false);
   });
 
@@ -205,7 +205,7 @@ describe("level progression", () => {
       applyPlayerStatsForWave(1, { hp: 5, maxHp: 20 }, { healToMax: true })
     ).toEqual({ hp: 20, maxHp: 20, attack: 5, level: 1 });
 
-    const leveled = applyPlayerStatsForWave(11, { hp: 18, maxHp: 20 }, {
+    const leveled = applyPlayerStatsForWave(4, { hp: 18, maxHp: 20 }, {
       grantMaxHpIncrease: true,
     });
     expect(leveled.maxHp).toBe(23);
@@ -226,16 +226,16 @@ describe("level progression", () => {
   it("offsets foe level from roster toughness", () => {
     const easy = SAMPLE_FOES[0]!;
     const hard = SAMPLE_FOES[1]!;
-    expect(foeLevelForTemplate(easy, 5)).toBe(1);
-    expect(foeLevelForTemplate(hard, 5)).toBe(2);
-    expect(foeLevelForTemplate(easy, 21)).toBe(2);
-    expect(foeLevelForTemplate(hard, 21)).toBe(4);
+    expect(foeLevelForTemplate(easy, 2)).toBe(1);
+    expect(foeLevelForTemplate(hard, 2)).toBe(2);
+    expect(foeLevelForTemplate(easy, 7)).toBe(2);
+    expect(foeLevelForTemplate(hard, 7)).toBe(4);
   });
 
   it("scales early foes proportionally with player level", () => {
     const hard = SAMPLE_FOES[1]!;
-    const wave5 = makeFoeFromTemplate(hard, 5);
-    const wave15 = makeFoeFromTemplate(hard, 15);
+    const wave5 = makeFoeFromTemplate(hard, 2);
+    const wave15 = makeFoeFromTemplate(hard, 5);
     expect(wave5.level).toBe(2);
     expect(wave15.level).toBe(3);
     expect(wave15.hp).toBeGreaterThan(wave5.hp);
@@ -251,37 +251,50 @@ describe("level progression", () => {
     expect(wave1.level).toBeGreaterThanOrEqual(1);
   });
 
-  it("defers fled foes to the back of the queue", () => {
+  it("permanently removes skipped foes and never cycles an exhausted queue", () => {
     const order = foesForHero(SAMPLE_FOES, "🐱");
     const ids = buildInitialFoeQueue(order);
     const fled = advanceFoeQueueAfterFlee(ids, [], ids[0]!, order, 1);
-    expect(fled.queue[0]).toBe(ids[1]);
+    expect(fled.queue).toEqual([ids[1]]);
     expect(fled.deferred).toEqual([ids[0]]);
-
     const won = advanceFoeQueueAfterVictory(fled.queue, fled.deferred, order, 2);
-    if (ids.length > 2) {
-      expect(won.queue[0]).toBe(ids[2]);
-      expect(won.deferred).toEqual([ids[0]]);
-    } else {
-      expect(won.queue[0]).toBe(ids[0]);
-      expect(won.deferred).toEqual([]);
-    }
+    expect(won.queue).toEqual([]);
+    expect(won.deferred).toEqual([ids[0]]);
   });
 
-  it("brings deferred foes back after clearing the queue", () => {
-    const order = foesForHero(SAMPLE_FOES, "🐱");
-    const ids = buildInitialFoeQueue(order);
-    const fled = advanceFoeQueueAfterFlee([ids[0]!], [], ids[0]!, order, 1);
-    let queue = fled.queue;
-    let deferred = fled.deferred;
-    while (queue.length > 1) {
-      const next = advanceFoeQueueAfterVictory(queue, deferred, order, 2);
+  it("supports 70 permanent skips and 30 wins without encountering any foe twice", () => {
+    const order = buildFoeOrder(FOES, FOES[0]!.emoji, () => 0.5);
+    expect(order).toHaveLength(100);
+    let queue = buildInitialFoeQueue(order);
+    let skipped: string[] = [];
+    const encountered = new Set<string>();
+    expect(CAMPAIGN_WAVE_COUNT).toBe(30);
+    for (let i = 0; i < 70; i++) {
+      expect(canFleeWave(1, CAMPAIGN_WAVE_COUNT, queue.length)).toBe(true);
+      expect(encountered.has(queue[0]!)).toBe(false);
+      encountered.add(queue[0]!);
+      const next = advanceFoeQueueAfterFlee(queue, skipped, queue[0]!, order, 1);
       queue = next.queue;
-      deferred = next.deferred;
+      skipped = next.deferred;
     }
-    const final = advanceFoeQueueAfterVictory(queue, deferred, order, 3);
-    expect(final.queue[0]).toBe(ids[0]);
-    expect(final.deferred).toEqual([]);
+    expect(canFleeWave(1, CAMPAIGN_WAVE_COUNT, queue.length)).toBe(false);
+    for (let wave = 1; wave <= CAMPAIGN_WAVE_COUNT; wave++) {
+      expect(encountered.has(queue[0]!)).toBe(false);
+      encountered.add(queue[0]!);
+      expect(canFleeWave(wave, CAMPAIGN_WAVE_COUNT, queue.length)).toBe(false);
+      queue = advanceFoeQueueAfterVictory(queue, skipped, order, wave + 1).queue;
+    }
+    expect(queue).toEqual([]);
+    expect(encountered.size).toBe(100);
+    expect(skipped).toHaveLength(70);
+  });
+
+  it("chooses different 30-foe sequences from different shuffles", () => {
+    const orderA = buildFoeOrder(FOES, FOES[0]!.emoji, () => 0.15).slice(0, 30);
+    const orderB = buildFoeOrder(FOES, FOES[0]!.emoji, () => 0.83).slice(0, 30);
+    expect(new Set(orderA.map(f => f.id)).size).toBe(30);
+    expect(new Set(orderB.map(f => f.id)).size).toBe(30);
+    expect(orderA.map(f => f.id)).not.toEqual(orderB.map(f => f.id));
   });
 
   it("refreshes foe stats without overhealing", () => {

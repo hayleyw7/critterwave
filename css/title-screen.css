@@ -10,6 +10,7 @@ html:not([data-title-seen]):has(.title-screen:not([hidden])) {
   z-index: 100;
   display: grid;
   grid-template-rows: 1fr auto auto 1fr;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   place-items: center;
   background: var(--title-screen-background);
   color: #fff7ff;
@@ -57,6 +58,18 @@ html[data-title-seen] .title-screen,
   text-transform: inherit;
   text-shadow: 0 0 4px var(--tutorial-glow-rest);
   cursor: pointer;
+}
+
+.title-screen-credit {
+  --title-safe-bottom: var(--safe-bottom);
+  position: absolute;
+  inset-inline: 16px;
+  bottom: calc(clamp(16px, 5.4dvh, 44px) + var(--title-safe-bottom));
+  margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  letter-spacing: 0.07em;
+  color: #b8adca;
 }
 
 /* Offset the trailing letter spacing so the yellow ink, not its box, is centered. */

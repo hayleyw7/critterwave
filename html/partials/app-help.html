@@ -9,41 +9,77 @@
         <div class="help-header">
           <h2 class="help-title" id="help-title">How to Play</h2>
           <button type="button" class="meta-btn meta-btn-icon help-close" id="help-close" aria-label="Close help">
-            ×
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
         </div>
         <div class="help-copy">
-          <p class="help-goal">Defeat 100 waves of critters!</p>
+          <p class="help-goal">Defeat 30 waves of critters!</p>
 
-          <p class="help-section-title">STATS</p>
+          <h3 class="help-section-title">Stats</h3>
           <ul class="help-list">
-            <li><span class="help-term">HP (Health):</span> How much damage you can take before losing.</li>
-            <li><span class="help-term">ATK (Attack):</span> How much damage your attacks deal.</li>
-            <li><span class="help-term">HYPE (Bonus):</span> Temporarily increases attack power.</li>
+            <li><span class="help-term">HP:</span> Health · <span class="help-term">ATK:</span> Attack</li>
+            <li><span class="help-term">HYPE:</span> Temporary attack boost</li>
           </ul>
 
-          <p class="help-section-title">ACTIONS</p>
+          <h3 class="help-section-title">Actions</h3>
           <ul class="help-list">
-            <li><span class="help-term help-action-attack">Attack:</span> Deal damage. Foe attacks back.</li>
-            <li><span class="help-term help-action-heal">Heal:</span> Restore HP. Foe attacks back.</li>
-            <li><span class="help-term help-action-dance">Dance:</span> HYPE may increase for you, the foe, or both.</li>
+            <li><span class="help-term help-action-attack">Attack:</span> Damage foe, then foe attacks.</li>
+            <li><span class="help-term help-action-heal">Heal:</span> Heal yourself, then foe attacks.</li>
+            <li><span class="help-term help-action-dance">Dance:</span> HYPE may increase for you, the foe, or both. Then act again.</li>
             <li><span class="help-term help-action-run">Run:</span> Escape the current foe, regain a little HP, lose HYPE, and face a new foe.</li>
           </ul>
 
-          <h3 id="help-accessibility" class="help-section-title">Accessibility</h3>
+          <h3 class="help-section-title">Studio</h3>
           <ul class="help-list">
-            <li>
-              <div class="help-motion-row">
-                <span id="help-motion-title" class="help-setting-label">Motion:</span>
-                <fieldset class="help-motion" aria-labelledby="help-accessibility help-motion-title">
-                  <label class="meta-btn motion-choice motion-on"><input type="radio" name="game-motion" value="on" /> On</label>
-                  <label class="meta-btn motion-choice motion-off"><input type="radio" name="game-motion" value="off" /> Off</label>
-                  <label class="meta-btn motion-choice motion-device"><input type="radio" name="game-motion" value="device" checked /> Device</label>
-                </fieldset>
-              </div>
-            </li>
-            <li class="help-footer-controls"><span class="help-setting-label">Sound/Theme:</span> Toggle with <span aria-hidden="true">♪</span> or <span aria-hidden="true">☀☾</span> on the battle screen.</li>
+            <li><a class="help-feedback" href="mailto:bunhouselabs@gmail.com?subject=Critterwave%20feedback%20%26%20questions">Feedback &amp; questions <svg class="help-feedback-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg></a></li>
+            <li><a class="help-feedback" href="https://bunhouselabs.com/" target="_blank" rel="noopener noreferrer">More from Bunhouse Labs <svg class="help-feedback-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg></a></li>
           </ul>
+        </div>
+      </div>
+    </div>
+    <div class="help-overlay hidden" id="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="help-panel settings-panel" id="settings-panel">
+        <div class="help-header">
+          <h2 class="help-title" id="settings-title">Settings</h2>
+          <button type="button" class="meta-btn meta-btn-icon help-close" id="settings-close" aria-label="Close settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="help-copy settings-copy">
+          <h3 class="help-section-title">Display</h3>
+          <fieldset class="settings-row" aria-labelledby="game-theme-label">
+            <legend class="help-setting-label" id="game-theme-label">Theme:</legend>
+            <div class="settings-choices">
+              <label class="motion-choice motion-light"><input type="radio" name="game-theme" value="light" /> Light</label>
+              <label class="motion-choice motion-dark"><input type="radio" name="game-theme" value="dark" checked /> Dark</label>
+              <label class="motion-choice motion-device"><input type="radio" name="game-theme" value="device" /> Device</label>
+            </div>
+          </fieldset>
+          <fieldset class="settings-row" aria-labelledby="game-motion-label">
+            <legend class="help-setting-label" id="game-motion-label">Motion:</legend>
+            <div class="settings-choices">
+              <label class="motion-choice motion-on"><input type="radio" name="game-motion" value="on" /> On</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-motion" value="off" /> Off</label>
+              <label class="motion-choice motion-device"><input type="radio" name="game-motion" value="device" checked /> Device</label>
+            </div>
+          </fieldset>
+          <h3 class="help-section-title">Audio</h3>
+          <fieldset class="settings-row" aria-labelledby="game-music-label">
+            <legend class="help-setting-label" id="game-music-label">Music:</legend>
+            <div class="settings-choices">
+              <label class="motion-choice motion-high"><input type="radio" name="game-music" value="high" checked /> High</label>
+              <label class="motion-choice motion-low"><input type="radio" name="game-music" value="low" /> Low</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-music" value="off" /> Off</label>
+            </div>
+          </fieldset>
+          <fieldset class="settings-row" aria-labelledby="game-sfx-label">
+            <legend class="help-setting-label" id="game-sfx-label">Effects:</legend>
+            <div class="settings-choices">
+              <label class="motion-choice motion-high"><input type="radio" name="game-sfx" value="high" checked /> High</label>
+              <label class="motion-choice motion-low"><input type="radio" name="game-sfx" value="low" /> Low</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-sfx" value="off" /> Off</label>
+            </div>
+          </fieldset>
+          <h3 class="help-section-title">Data</h3>
+          <button type="button" id="reset-stats-btn" class="meta-btn meta-btn-danger settings-clear-data"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6m5 4v7m4-7v7"/></svg><span>Clear Data</span></button>
         </div>
       </div>
     </div>

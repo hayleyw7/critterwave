@@ -31,7 +31,7 @@ describe("foe queue", () => {
     expect(won.deferred).toEqual([]);
   });
 
-  it("defers fled foe and advances to next in queue", () => {
+  it("records permanently skipped foe and advances to next in queue", () => {
     const queue = ["a", "b", "c"];
     const fled = advanceFoeQueueAfterFlee(queue, [], "a", SAMPLE_FOES, 1);
     expect(fled.queue).toEqual(["b", "c"]);
@@ -52,42 +52,17 @@ describe("foe queue", () => {
     expect(high.level).toBeGreaterThan(low.level);
   });
 
-  it("pulls deferred foes after clearing the active queue", () => {
+  it("does not bring skipped foes back after clearing the active queue", () => {
     const mid = advanceFoeQueueAfterVictory(["b", "c"], ["a"], SAMPLE_FOES, 2);
     expect(mid.queue).toEqual(["c"]);
-    expect(mid.deferred).toEqual(["a"]);
-
-    const final = advanceFoeQueueAfterVictory(["c"], ["a"], SAMPLE_FOES, 3);
-    expect(final.queue).toEqual(["a"]);
-    expect(final.deferred).toEqual([]);
+    const final = advanceFoeQueueAfterVictory(mid.queue, mid.deferred, SAMPLE_FOES, 3);
+    expect(final.queue).toEqual([]);
+    expect(final.deferred).toEqual(["a"]);
   });
 
-  it("simulates flee one foe then beating rest brings deferred back", () => {
-    let queue = buildInitialFoeQueue(SAMPLE_FOES);
-    let deferred: string[] = [];
-
-    const fleeA = advanceFoeQueueAfterFlee(queue, deferred, "a", SAMPLE_FOES, 1);
-    queue = fleeA.queue;
-    deferred = fleeA.deferred;
-    expect(queue).toEqual(["b", "c"]);
-    expect(deferred).toEqual(["a"]);
-
-    const winB = advanceFoeQueueAfterVictory(queue, deferred, SAMPLE_FOES, 2);
-    queue = winB.queue;
-    deferred = winB.deferred;
-    expect(queue).toEqual(["c"]);
-    expect(deferred).toEqual(["a"]);
-
-    const winC = advanceFoeQueueAfterVictory(queue, deferred, SAMPLE_FOES, 3);
-    queue = winC.queue;
-    deferred = winC.deferred;
-    expect(queue).toEqual(["a"]);
-    expect(deferred).toEqual([]);
-  });
-
-  it("rebuilds cycle when queue and deferred are both empty after victory", () => {
+  it("never rebuilds an exhausted queue from previously fought foes", () => {
     const won = advanceFoeQueueAfterVictory(["c"], [], SAMPLE_FOES, 4);
-    expect(won.queue[0]).toBe("a");
+    expect(won.queue).toEqual([]);
     expect(won.deferred).toEqual([]);
   });
 

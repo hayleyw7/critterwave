@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
-import { openMoreOptions } from "./helpers/app.js";
 import { clearSave, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 
 test.describe("setup — hero color", () => {
@@ -91,7 +90,6 @@ test.describe("app — help action colors", () => {
 test.describe("persistence — confirm dialog", () => {
   test("blocks combat actions while confirm is open", async ({ page }) => {
     await startFreshRun(page);
-    await openMoreOptions(page);
     await page.getByRole("button", { name: "New Run", exact: true }).click();
     await expect(page.locator("#confirm-overlay")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Start a new run?" })).toBeVisible();
@@ -117,16 +115,16 @@ test.describe("persistence — confirm dialog", () => {
 test.describe("presentation — level boundary", () => {
   test("shows updated level stat after crossing a level band", async ({ page }) => {
     await startFreshRun(page);
-    await patchSaveSnapshot(page, { wave: 11 });
+    await patchSaveSnapshot(page, { wave: 4 });
     await reloadAfterSavePatch(page);
     await expect(page.locator("#player-level")).toHaveText("2");
-    await patchSaveSnapshot(page, { wave: 12 });
+    await patchSaveSnapshot(page, { wave: 5 });
     await reloadAfterSavePatch(page);
     await expect(page.locator("#player-level")).toHaveText("2");
-    await patchSaveSnapshot(page, { wave: 21 });
+    await patchSaveSnapshot(page, { wave: 7 });
     await reloadAfterSavePatch(page);
     await expect(page.locator("#player-level")).toHaveText("3");
-    await expect(page.locator("#wave-banner")).toContainText("Wave 21");
+    await expect(page.locator("#wave-banner")).toContainText("Wave 7");
   });
 });
 

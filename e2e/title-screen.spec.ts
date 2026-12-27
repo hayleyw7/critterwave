@@ -99,6 +99,31 @@ test("first visit requires Play, leaves title and picker silent and then starts 
   await expect(page.locator("html")).toHaveAttribute("data-audio-notes", /[1-9]/);
 });
 
+test("studio credit stays clear of Play and the system navigation safe area", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const credit = page.getByText("A Bunhouse Labs Game", { exact: true });
+  const play = page.getByRole("button", { name: "Play", exact: true });
+  await expect(credit).toBeVisible();
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(viewport);
+    const before = (await credit.boundingBox())!;
+    const playBounds = (await play.boundingBox())!;
+    expect(before.y).toBeGreaterThan(playBounds.y + playBounds.height);
+    expect(viewport.height - (before.y + before.height)).toBeGreaterThanOrEqual(16);
+    expect(before.x).toBeGreaterThanOrEqual(0);
+    expect(before.x + before.width).toBeLessThanOrEqual(viewport.width);
+    await credit.evaluate(el => (el as HTMLElement).style.setProperty("--title-safe-bottom", "48px"));
+    const after = (await credit.boundingBox())!;
+    expect(before.y - after.y).toBeCloseTo(48, 0);
+    expect(after.y).toBeGreaterThan(playBounds.y + playBounds.height);
+    await credit.evaluate(el => (el as HTMLElement).style.removeProperty("--title-safe-bottom"));
+  }
+  await play.click();
+  await expect(credit).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Which critter are you?" })).toBeVisible();
+});
+
 test("mobile rotates safely and Play opens the picker", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ isMobile: true, hasTouch: true, viewport: { width: 844, height: 390 } });
   const page = await context.newPage();
@@ -403,141 +428,47 @@ async function expectOpaqueDialog(overlay: Locator, panelSelector: string) {
   expect(result.panelBg[3]).toBe(255);
 }
 
-test("Accessibility Motion overrides or follows device and survives reload", async ({ page }) => {
-  await page.setViewportSize({width: 390, height: 800});
+test("separate help and settings, radio controls, keyboard focus and responsive motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const root = page.locator("html");
-  const play = page.getByRole("button", { name: "Play", exact: true });
-  await expect(play).toHaveCSS("animation-name", "none");
-  await play.click();
+  await page.getByRole("button", { name: "Play", exact: true }).click();
   await page.locator(".emoji-pick").first().click();
   await page.getByRole("textbox", { name: "Name" }).fill("Test Critter");
   await page.getByRole("button", { name: "Fight!" }).click();
-  await expect(page.getByRole("button", { name: "Attack", exact: true })).toBeEnabled();
-  const openHelp = () => page.getByRole("button", { name: "How to play", exact: true }).click();
-  await openHelp();
-  const typography = await page.locator(".help-section-title").evaluateAll(headings => headings.map(heading => {
-    const css = getComputedStyle(heading);
-    return [css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight, css.marginTop, css.marginBottom];
-  }));
-  expect(typography).toHaveLength(3);
-  expect(typography[1]).toEqual(typography[0]);
-  expect(typography[2]).toEqual(typography[0]);
-  const group = page.getByRole("group", { name: "Accessibility Motion:", exact: true });
-  await expect(page.locator("#help-motion-title")).toHaveText("Motion:");
-  for (const width of [320, 390, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    const row = await page.locator(".help-motion-row").evaluate(el => {
-      const siblings = [...el.querySelectorAll("#help-motion-title, .motion-choice")];
-      const boxes = siblings.map(child => child.getBoundingClientRect());
-      return { centers: boxes.map(box => (box.top + box.bottom) / 2), fits: el.scrollWidth <= el.clientWidth };
-    });
-    expect(row.centers).toHaveLength(4);
-    expect(Math.max(...row.centers) - Math.min(...row.centers)).toBeLessThan(1);
-    expect(row.fits).toBe(true);
-  }
-  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByRole("button", { name: "How to play" }).click();
+  await expect(page.locator("#help-panel .help-section-title")).toHaveCount(3);
+  await expect(page.locator("#help-panel")).toContainText("Escape the current foe, regain a little HP, lose HYPE, and face a new foe.");
+  await expect(page.getByRole("link", { name: "Feedback & questions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "More from Bunhouse Labs" })).toHaveAttribute("href", "https://bunhouselabs.com/");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "How to play" })).toBeFocused();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const group = page.getByRole("group", { name: "Motion:" });
   const on = group.getByRole("radio", { name: "On", exact: true });
   const off = group.getByRole("radio", { name: "Off", exact: true });
-  const follow = group.getByRole("radio", { name: "Device", exact: true });
-  const footerHelp = page.locator(".help-footer-controls");
-  await expect(page.locator("#help-panel")).toContainText("lose HYPE, and face a new foe.");
-  await expect(footerHelp).toHaveText("Sound/Theme: Toggle with ♪ or ☀☾ on the battle screen.");
-  await expect(footerHelp.locator(':scope > [aria-hidden="true"]')).toHaveText(["♪", "☀☾"]);
-  const loader = page.locator(".transition-critter").first();
-
-  await expect(follow).toBeChecked();
-  for (const theme of ["dark", "light"] as const) {
-    if (theme === "light") {
-      await page.getByRole("button", { name: "Close help" }).click();
-      await page.getByRole("button", { name: "Switch to light mode" }).click();
-      await openHelp();
-    }
-    await expectOpaqueDialog(page.locator("#help-overlay"), "#help-panel");
-    await expect(group.locator("xpath=ancestor::li")).toHaveCSS("list-style-type", "disc");
-    await expect(footerHelp).toHaveCSS("list-style-type", "disc");
-    const helpIcons = footerHelp.locator(':scope > [aria-hidden="true"]');
-    await expect(helpIcons).toHaveText(["♪", "☀☾"], { useInnerText: true });
-    if (theme === "light") {
-      for (const [index, selector] of ["#footer-sound .sound-menu-toggle-icon", "#theme-toggle .theme-toggle-icon"].entries()) {
-        await expect(page.locator(selector)).toHaveCSS("color", "rgb(26, 15, 46)");
-        const footer = await page.locator(selector).evaluate(el => ({ text: el.textContent!, color: getComputedStyle(el).color }));
-        expect(footer.text).toBe(index === 0 ? "♪" : "☾");
-        await expect(helpIcons.nth(index)).toHaveCSS("color", footer.color);
-        await expect(helpIcons.nth(index)).toHaveCSS("text-shadow", "none");
-      }
-    } else {
-      for (const glyph of await helpIcons.all()) await expect(glyph).toHaveCSS("color", "rgb(255, 255, 255)");
-    }
-    const actionColors = page.locator(".help-list").filter({ hasText: /Attack:/ });
-    const heading = page.locator("#help-title");
-    const normalText = await page.locator(".help-section-title").first().evaluate(el => getComputedStyle(el).color);
-    await expect(heading).toHaveCSS("color", normalText);
-    const introColor = await page.locator(".help-goal").evaluate(el => getComputedStyle(el).color);
-    await expect(page.locator("#help-motion-title")).toHaveCSS("color", introColor);
-    await expect(footerHelp.locator(".help-setting-label")).toHaveCSS("color", introColor);
-    for (const [choice, action] of [["on", "heal"], ["off", "attack"], ["device", ""]]) {
-      const expected = action
-        ? await actionColors.locator(`.help-action-${action}`).evaluate(el => getComputedStyle(el).color)
-        : normalText;
-      const option = group.locator(`.motion-${choice}`);
-      await expect(option).toHaveCSS("color", expected);
-      await option.hover();
-      await expect(option).toHaveCSS("color", expected);
-      await page.mouse.move(1, 1);
-    }
-    await expect(footerHelp).toHaveCSS("color", normalText);
-    await expect(footerHelp.locator("span:not([aria-hidden])")).toHaveCount(1);
-    await expect(follow).toBeVisible();
-    await expect(follow).toBeChecked();
-    await expect(follow).toHaveCSS("opacity", "1");
-    for (const option of [".motion-on", ".motion-off", ".motion-device"]) {
-      const choice = group.locator(option);
-      for (const hover of [false, true]) {
-        if (hover) await choice.hover();
-        if (hover) {
-          await expect(choice).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-        } else {
-          await expect(choice).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-        }
-        await expect(choice).toHaveCSS("border-top-width", "0px");
-        await expect(choice).toHaveCSS("border-right-width", "0px");
-        await expect(choice).toHaveCSS("border-bottom-width", "0px");
-        await expect(choice).toHaveCSS("border-left-width", "0px");
-        await expect(choice).toHaveCSS("box-shadow", "none");
-      }
-      await page.mouse.move(1, 1);
-    }
-    await expect(on).toBeVisible();
-    await expect(on).not.toBeChecked();
-    await expect(group.locator(".motion-check")).toHaveCount(0);
+  const device = group.getByRole("radio", { name: "Device", exact: true });
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator("#settings-panel")).toBeVisible();
+    expect(await page.locator("#settings-panel").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
+  await expect(device).toBeChecked();
   await page.keyboard.press("Tab");
-  await expect(follow).toBeFocused();
-  await expect(group.locator(".motion-device")).toHaveCSS("outline-style", "solid");
+  await expect(page.locator('input[name="game-theme"]:checked')).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(device).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(on).toBeChecked();
-  await expect(root).not.toHaveAttribute("data-reduced-motion", "");
-  await expect(loader).toHaveCSS("animation-name", "loading-critter-hop");
+  await expect(page.locator("html")).not.toHaveAttribute("data-reduced-motion", "");
   await page.reload();
   await expect(on).toBeChecked();
-  await expect(root).not.toHaveAttribute("data-reduced-motion", "");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
   await off.check();
-  await expect(root).toHaveAttribute("data-reduced-motion", "");
-  await expect(loader).toHaveCSS("animation-name", "none");
-  await page.reload();
-  await expect(off).toBeChecked();
-  await expect(root).toHaveAttribute("data-reduced-motion", "");
-  await follow.check();
-  await expect(root).not.toHaveAttribute("data-reduced-motion", "");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(root).toHaveAttribute("data-reduced-motion", "");
-  expect(await page.evaluate(() => localStorage.getItem("critterwave-motion"))).toBeNull();
-  await page.reload();
-  await expect(follow).toBeChecked();
-  await expect(root).toHaveAttribute("data-reduced-motion", "");
+  await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "");
+  await device.check();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).not.toHaveAttribute("data-reduced-motion", "");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeFocused();
 });
 
 test("the restart icon opens the existing New Run confirmation", async ({ page }) => {
@@ -547,17 +478,17 @@ test("the restart icon opens the existing New Run confirmation", async ({ page }
   await page.getByRole("textbox", { name: "Name" }).fill("Test Critter");
   await page.getByRole("button", { name: "Fight!" }).click();
   await expect(page.getByRole("button", { name: "Attack", exact: true })).toBeEnabled();
-  const menu = page.getByRole("button", { name: "New Run and data options", exact: true });
-  await expect(menu).toHaveText("↻");
+  const menu = page.getByRole("button", { name: "New Run", exact: true });
+  await expect(menu.locator("svg")).toBeVisible();
   await menu.click();
-  await page.getByRole("button", { name: "New Run", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Start a new run?" });
   await expect(dialog).toBeVisible();
   await expectOpaqueDialog(dialog, "#confirm-panel");
   await dialog.getByRole("button", { name: "Cancel" }).click();
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator('input[name="game-theme"][value="light"]').check();
+  await page.getByRole("button", { name: "Close settings" }).click();
   await menu.click();
-  await page.getByRole("button", { name: "New Run", exact: true }).click();
   await expectOpaqueDialog(dialog, "#confirm-panel");
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
@@ -589,8 +520,48 @@ test("Help fits typical phones without scrolling, and scrolls on short windows",
   }
   await page.setViewportSize({ width: 390, height: 440 });
   expect((await dimensions()).overflow).toBeGreaterThan(1);
-  await panel.locator(".help-footer-controls").scrollIntoViewIfNeeded();
-  await expect(panel.locator(".help-footer-controls")).toBeInViewport();
+  for (const name of ["Feedback & questions", "More from Bunhouse Labs"]) {
+    const link = panel.getByRole("link", { name, exact: true });
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeInViewport();
+  }
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(panel).toHaveCSS("max-height", "612px");
+});
+
+test("title, battle and Help respect system insets", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => {
+    for (const [edge, value] of [["top", "42px"], ["bottom", "24px"], ["left", "8px"], ["right", "8px"]]) {
+      document.documentElement.style.setProperty(`--safe-${edge}`, value);
+    }
+  });
+  const title = page.locator("#title-screen-wordmark");
+  const credit = page.locator(".title-screen-credit");
+  await expect(title).toBeVisible();
+  expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(42);
+  const creditBox = (await credit.boundingBox())!;
+  expect(creditBox.y + creditBox.height).toBeLessThanOrEqual(756);
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  await page.locator(".emoji-pick").first().click();
+  await page.getByRole("textbox", { name: "Name" }).fill("Test Critter");
+  await page.getByRole("button", { name: "Fight!" }).click();
+  await expect(page.getByRole("button", { name: "Attack", exact: true })).toBeEnabled();
+  expect((await page.locator(".title-bar").boundingBox())!.y).toBeGreaterThanOrEqual(42);
+  await page.getByRole("button", { name: "How to play" }).click();
+  const panel = page.locator("#help-panel");
+  const panelBox = (await panel.boundingBox())!;
+  expect(panelBox.y).toBeGreaterThanOrEqual(42);
+  expect(panelBox.y + panelBox.height).toBeLessThanOrEqual(756);
+  const feedback = page.getByRole("link", { name: "Feedback & questions" });
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute("href", /^mailto:bunhouselabs@gmail\.com\?/);
+  await expect(feedback).toHaveCSS("text-decoration-line", "none");
+  await expect(feedback.locator("svg")).toHaveCSS("color", await page.locator(".help-goal").evaluate(el=>getComputedStyle(el).color));
+  await feedback.focus();
+  await expect(feedback).toBeFocused();
+  await page.getByRole("button", { name: "Close help" }).click();
+  await expect(panel).toBeHidden();
 });

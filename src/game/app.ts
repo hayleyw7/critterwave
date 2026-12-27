@@ -5,7 +5,7 @@ import { attackTeachText } from "../lib/combat-hints.js";
 import { HERO_PICKER_ORDER, heroPickerEmojisForViewport, isMobileHeroPickerViewport, measureHeroPickerColumnCount, resolveHeroPickerEmoji, trimHeroPickerEmojisToFullRows, estimateHeroPickerColumnCount } from "../lib/hero-groups.js";
 import { isDebugHost } from "../lib/save-validation.js";
 import { startVictoryCelebration, stopVictoryCelebration } from "../ui/victory-celebration.js";
-import { bindHelpDialog, restoreHelpDialog } from "./app-help.js";
+import { bindHelpDialog, restoreHelpDialog, bindSettingsDialog, closeSettings, openSettings } from "./app-help.js";
 import {
   clearLog,
   logEndTitle,
@@ -14,20 +14,19 @@ import {
 } from "./battle-log.js";
 import { resetGame, endGame, winCampaign, renderGameOverSummary, onAttack, onHeal, onDance, onRun, canUseCombatActions, applyCombatGateState, combatGateState } from "./combat.js";
 import { applyHeroColorTheme } from "./colors.js";
-import { CAMPAIGN_WAVES, SKIP_EXIT_FLUSH_KEY, STORAGE_KEY } from "./constants.js";
+import { CAMPAIGN_WAVES, SKIP_EXIT_FLUSH_KEY } from "./constants.js";
 import { FOES, HEROES } from "./data.js";
 import { el } from "./dom.js";
 import { persist, persistStatsOnly, persistSetupDraft, loadSave, loadSnapshot, applySnapshot, setConfirmActions, bindConfirmDialog, bindPageExitPersist, restorePendingConfirmIfNeeded, withSaveMeta, presentConfirm } from "./persistence.js";
-import { migrateLegacyStorageKey } from "./save-io.js";
+import { clearLegacyCampaignBackup, migrateLegacyStorageKey, writeSaveJson } from "./save-io.js";
 import { resolveHeroColorTheme, resolveSavedHeroName, getHeroLabelForEmoji, readHeroNameFromSetup } from "./hero-setup.js";
-import { initColorMode, toggleColorMode, renderRecords } from "./theme.js";
+import { initColorMode, setThemePreference, renderRecords } from "./theme.js";
 import {
-  closeFooterDropdowns,
   initAudioFromSave,
   sfxUiClick,
   syncBgmForPhase,
-  cycleMusicLevel,
-  cycleSfxLevel,
+  setChannelLevel,
+  toggleGlobalMute,
   unlockAudio,
 } from "./audio.js";
 import { render } from "./presentation.js";
@@ -41,7 +40,7 @@ import {
   updateSetupStartButton,
 } from "./setup-ui.js";
 import { gameState } from "./state.js";
-import { getCampaignLength } from "./stats.js";
+import { canFleeCurrentWave, getCampaignLength } from "./stats.js";
 import { bindCombatTeachPopupDismissal, bindFooterTeachPopupResize } from "./teach-popups.js";
 import { type DebugCombatAction } from "./types.js";
 
@@ -89,7 +88,7 @@ export function scriptedDebugAction(
     return { action: "attack", nextIndex: index };
   }
   const candidate = actions[index]!;
-  if (candidate === "run" && gameState.wave >= campaignLength) {
+  if (candidate === "run" && (gameState.wave >= campaignLength || !canFleeCurrentWave())) {
     return { action: "attack", nextIndex: index + 1 };
   }
   return { action: candidate, nextIndex: index + 1 };
@@ -163,7 +162,7 @@ export async function triggerDebugWinLog(): Promise<void> {
         gameState.waveAttempt === 1 &&
         gameState.turn === 1
       ) {
-        if (gameState.wave % 33 === 0) {
+        if (gameState.wave % 9 === 0 && canFleeCurrentWave()) {
           action = "run";
         } else if (gameState.wave % 19 === 0) {
           action = "heal";
@@ -533,10 +532,8 @@ export function applyNewRun(): void {
 }
 
 export function applyClearData(): void {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(withSaveMeta({ bestWave: 0, runsPlayed: 0 }))
-  );
+  writeSaveJson(withSaveMeta({ bestWave: 0, runsPlayed: 0 }));
+  clearLegacyCampaignBackup();
   renderRecords();
   gameState.foe = null;
   gameState.phase = "combat";
@@ -546,12 +543,12 @@ export function applyClearData(): void {
   showSetup();
 }
 
-export async function startNewGame(): Promise<void> {
-  await presentConfirm("newRun", applyNewRun);
+export async function startNewGame(): Promise<boolean> {
+  return presentConfirm("newRun", applyNewRun);
 }
 
-export async function resetStats(): Promise<void> {
-  await presentConfirm("clearData", applyClearData);
+export async function resetStats(): Promise<boolean> {
+  return presentConfirm("clearData", applyClearData);
 }
 
 export function bindActions(): void {
@@ -612,25 +609,26 @@ export function bindActions(): void {
   });
 
   el.quitBtn.addEventListener("click", () => {
-    void startNewGame();
+    void startNewGame().then(confirmed => { if (!confirmed) el.quitBtn.focus(); });
   });
 
   el.resetStatsBtn.addEventListener("click", () => {
-    void resetStats();
+    closeSettings();
+    void resetStats().then(confirmed => { if (!confirmed) { openSettings(); el.resetStatsBtn.focus(); } });
   });
 
-  el.themeToggle.addEventListener("click", () => {
-    toggleColorMode();
-  });
-
-  el.musicLevelBtn.addEventListener("click", () => {
+  el.soundToggle.addEventListener("click", () => {
+    toggleGlobalMute();
     void unlockAudio();
-    cycleMusicLevel();
   });
-
-  el.sfxLevelBtn.addEventListener("click", () => {
-    void unlockAudio();
-    cycleSfxLevel();
+  el.settingsPanel.addEventListener("change", event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) || !target.checked) return;
+    if (target.name === "game-theme") setThemePreference(target.value);
+    if (target.name === "game-music" || target.name === "game-sfx") {
+      setChannelLevel(target.name === "game-music" ? "music" : "sfx", target.value);
+      void unlockAudio();
+    }
   });
 
   el.heroNameInput.addEventListener("input", () => {
@@ -666,48 +664,6 @@ export function bindActions(): void {
         el.setupStartBtn.disabled = false;
       }
     })();
-  });
-}
-
-export function closeFooterMore(): void {
-  closeFooterDropdowns();
-}
-
-export function bindFooterMoreMenu(): void {
-  el.footerMore.addEventListener("toggle", () => {
-    if (el.footerMore.open) {
-      el.footerSound.open = false;
-    }
-  });
-
-  el.footerSound.addEventListener("toggle", () => {
-    if (el.footerSound.open) {
-      el.footerMore.open = false;
-    }
-  });
-
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!(target instanceof Node)) {
-      return;
-    }
-    if (el.footerMore.open && !el.footerMore.contains(target)) {
-      el.footerMore.open = false;
-    }
-    if (el.footerSound.open && !el.footerSound.contains(target)) {
-      el.footerSound.open = false;
-    }
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") {
-      return;
-    }
-    if (!el.footerMore.open && !el.footerSound.open) {
-      return;
-    }
-    event.preventDefault();
-    closeFooterDropdowns();
   });
 }
 
@@ -797,13 +753,13 @@ export async function init(): Promise<void> {
   updateSetupSubtitle();
   bindConfirmDialog();
   bindHelpDialog();
-  bindFooterMoreMenu();
   bindCombatTeachPopupDismissal();
   bindActions();
   bindPageExitPersist();
   bindFooterTeachPopupResize();
   renderRecords();
   restoreHelpDialog();
+  bindSettingsDialog();
 
   const handledDebug = mountDebugHooks();
   if (handledDebug) {

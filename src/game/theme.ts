@@ -1,39 +1,47 @@
-import { closeFooterDropdowns } from "./audio.js";
 import { applyColorMode, parseColorMode, runColorModeTransition } from "../lib/color-mode.js";
 import { applyFoeColorTheme, applyHeroColorTheme } from "./colors.js";
 import { el } from "./dom.js";
 import { loadSave as loadSaveFromStorage, readPersistedFields, withSaveMeta as withSaveMetaForMode, writeSaveJson } from "./save-io.js";
 import { gameState } from "./state.js";
 
-export function initColorMode(): void {
-  gameState.currentColorMode = parseColorMode(
-    loadSaveFromStorage(gameState.currentColorMode).colorMode
-  );
-  applyColorMode(gameState.currentColorMode);
-  updateThemeToggleUi();
-  applyHeroColorTheme(gameState.heroColorTheme);
-  applyFoeColorTheme(gameState.foeColorTheme);
+type ThemePreference = "light" | "dark" | "device";
+const THEME_PREFERENCE_KEY = "critterwave-theme-preference";
+let themePreference: ThemePreference = "dark";
+const deviceTheme = () => window.matchMedia("(prefers-color-scheme: dark)");
+
+function resolvedTheme(): "light" | "dark" {
+  return themePreference === "device" ? (deviceTheme().matches ? "dark" : "light") : themePreference;
 }
 
-export function updateThemeToggleUi(): void {
-  const isDark = gameState.currentColorMode === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
-  el.themeToggle.setAttribute("aria-pressed", isDark ? "false" : "true");
-  el.themeToggle.setAttribute("aria-label", label);
-  el.themeToggle.setAttribute("title", label);
-  el.themeToggleIcon.textContent = isDark ? "☀" : "☾";
-}
-
-export function toggleColorMode(): void {
-  closeFooterDropdowns();
-  const nextMode = gameState.currentColorMode === "dark" ? "light" : "dark";
-  gameState.currentColorMode = nextMode;
-  runColorModeTransition(() => {
-    applyColorMode(nextMode);
-    updateThemeToggleUi();
+function applyThemePreference(animate: boolean): void {
+  gameState.currentColorMode = resolvedTheme();
+  const update = () => {
+    applyColorMode(gameState.currentColorMode);
+    const checked = document.querySelector<HTMLInputElement>(`input[name="game-theme"][value="${themePreference}"]`);
+    if (checked) checked.checked = true;
     applyHeroColorTheme(gameState.heroColorTheme);
     applyFoeColorTheme(gameState.foeColorTheme);
+  };
+  if (animate) runColorModeTransition(update); else update();
+}
+
+export function initColorMode(): void {
+  themePreference = parseColorMode(loadSaveFromStorage(gameState.currentColorMode).colorMode);
+  try {
+    const stored = localStorage.getItem(THEME_PREFERENCE_KEY);
+    if (stored === "light" || stored === "dark" || stored === "device") themePreference = stored;
+  } catch { /* storage unavailable */ }
+  applyThemePreference(false);
+  deviceTheme().addEventListener("change", () => {
+    if (themePreference === "device") applyThemePreference(false);
   });
+}
+
+export function setThemePreference(value: string): void {
+  if (value !== "light" && value !== "dark" && value !== "device") return;
+  themePreference = value;
+  try { localStorage.setItem(THEME_PREFERENCE_KEY, value); } catch { /* unavailable */ }
+  applyThemePreference(true);
   writeSaveJson(withSaveMetaForMode(readPersistedFields(), gameState.currentColorMode));
 }
 

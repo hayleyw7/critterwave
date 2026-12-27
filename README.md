@@ -2,7 +2,7 @@
 
 ![Critterwave wordmark with PLAY beneath it](images/og-image.png)
 
-Choose your critter. Dance for foes. Survive **100 waves**.
+Choose your critter. Dance for foes. Survive **30 waves**.
 
 A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, and beat the campaign.
 
@@ -11,19 +11,19 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 ## Features
 
 - Turn-based combat in the browser · no install
-- Win **100 waves** against **101** hand-picked alliterative foes (critters and fantasy creatures)
-- **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–10, level up at **11, 21, 31…**. HP, ATK, and max heal grow with you
+- Win **30 waves** against a random selection from **101** hand-picked alliterative foes (critters and fantasy creatures)
+- **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–3, level up at **4, 7, 10…**. HP, ATK, and max heal grow with you
 - Foe **LV** varies around yours · easier critters fight below your level, tougher ones above (same rules from wave 1)
 - Pick any roster emoji as your hero, name them, and choose a **card color** · the setup grid only shows **full rows** (the column count follows your window width)
-- **Light and dark themes** · The footer toggle remembers your choice. The browser and installed app also use the active theme
+- **Light and dark themes** · Settings remembers Light, Dark, or Device. The browser and installed app also use the active theme
 - **Heal** (1–**7** HP at Lv 1, **+1** max per level) on your turn. It’s the main way to recover HP. Foe may counterattack. It does not build HYPE
 - **Dance** for random foe reactions · HYPE for you and/or the foe when the line grants it, or neither (max **5 HYPE** each, with **+1 ATK per HYPE**)
 - Taking damage drops **1 HYPE** (yours or theirs when they get hit)
-- **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 100 waves still fully top you up
-- Shuffled foe order each run
+- **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 30 waves still fully top you up
+- A fresh shuffled roster each run; defeated or skipped foes never return during that run
 - **Scores persist** in this browser (high score, runs played)
 - Procedural **music and sound effects** with separate High / Low / Off controls
-- **Motion** controls under Help → Accessibility: On, Off, or Device
+- **Motion** controls under Settings → Display: On, Off, or Device
 - **Combat hints** on early fights · see [Combat hints](#combat-hints) below
 - **Mid-run save** · refresh and your fight continues (with a “restored” message)
 - Retro **CRT scanlines** · subtle in both light and dark mode
@@ -35,7 +35,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 | Attack | Foe may counterattack. Counter damage drops 1 HYPE |
 | Heal | Random **1–heal max** (up to **7** at Lv 1, +1/level). Foe may counterattack. It does not build HYPE |
 | Dance | Random reactions can grant you or your foe HYPE. Each HYPE grants +1 ATK |
-| Run | Flee this foe · same heal roll as **Heal**, same wave, next foe, lose all HYPE. **not on wave 100** |
+| Run | Permanently skip this foe · same heal roll as **Heal**, same wave, next unused foe, lose all HYPE. Unavailable on wave 30 or when every remaining foe is needed to win |
 
 ## Combat hints
 
@@ -43,11 +43,11 @@ Hints teach the four actions during your first run (each dismisses after you use
 
 | When | What you see |
 |------|----------------|
-| **Setup** | Subtitle under “Which critter are you?” · *Defeat all 100 waves to win!* |
+| **Setup** | Subtitle under “Which critter are you?” · *Defeat all 30 waves to win!* |
 | **First fight** | **Attack** pulses twice, then keeps a steady yellow **outline** until your first strike (no popup) |
 | **Low HP** (~60% or below) | **Heal** outline + tooltip: *Restore HP · foe will hit back.* |
 | **After a wasted heal** (or wave 12+ at full HP with 0 hype) | **Dance** outline + tooltip: *Dance may add HYPE · makes hits stronger, for you and/or the foe.* |
-| **Lethal HP** (foe’s hit would KO you) | **Run** outline + tooltip: *Run away · heal a little, face the next foe, and lose all HYPE.* |
+| **Lethal HP** (foe’s hit would KO you) | **Run** outline + tooltip: *Run away · skip this foe permanently, heal a little, and lose all HYPE.* |
 
 Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run.
 
@@ -57,21 +57,25 @@ Highlighted buttons pulse twice, then keep a steady outline. With motion off, th
 |---------|----------------|
 | **High Score** | Highest wave you’ve reached this browser (updates on game over or full win). |
 | **Runs Played** | How many runs you’ve finished (game over or victory). |
-| **Light / Dark** | Switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
-| **Sound options** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |
-| **New Run** | New hero and fresh run. High score and runs played are kept. Confirm dialog restores if you refresh mid-prompt. |
-| **Clear Data** | Deletes your critter and all saved history on this browser. Confirm dialog restores if you refresh mid-prompt. |
+| **Settings: Theme** | Light, Dark, or Device switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
+| **Settings: Audio** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |
+| **Mute sound** | Silences both channels immediately, showing Off for both in Settings; unmuting restores their prior levels. |
+| **How to Play** | Stats, actions, feedback & questions, and more from Bunhouse Labs. |
+| **New Run** | Opens a confirmation directly for a new hero and fresh run. High score and runs played are kept. Confirm dialog restores if you refresh mid-prompt. |
+| **Settings: Clear Data** | Deletes your critter and all saved history on this browser. Confirm dialog restores if you refresh mid-prompt. |
 
 ## What gets saved
 
+Version 2.0 shortens the campaign to 30 victories. Active 1.x runs and high scores convert proportionally (for example, wave 55 becomes wave 17 at the same level). The original save and finished-run history are backed up locally, preferences and runs played are retained, and skipped opponents stay skipped. Clear Data removes the backup too.
+
 Stored under `critterwave-v1.1` in the browser (migrates automatically from `critterwave-v1.0`, `critterwave-v0.7`, and `critterwave-v6`):
 
-- **High score** · highest wave number you’ve reached (updates when you die or beat all 100 waves)
+- **High score** · highest wave number you’ve reached (updates when you die or beat all 30 waves)
 - **Runs played** · how many runs you’ve finished (game over or full win)
-- **Light / dark** · `colorMode` for the footer theme toggle
-- **Audio levels** · independent music and sound-effect levels
+- **Light / dark** · `colorMode` and a separate preference for Light, Dark, or Device
+- **Audio levels** · independent music and sound-effect levels, plus a persistent global mute preference
 - **Hero** · emoji, name, and card color from your last run
-- **Active run** · HP, your hype and foe hype, current foe, wave, turn, combat-hint progress, shuffled foe order, and any open **New Run** / **Clear Data** confirm (until game over or victory)
+- **Active run** · HP, your hype and foe hype, current foe, wave, turn, combat-hint progress, shuffled foe order, unused opponents, permanently skipped foes, and any open **New Run** / **Clear Data** confirm (until game over or victory)
 
 ## Project layout
 
@@ -94,7 +98,7 @@ src/
     presentation.ts     # main HUD render pass (panels, bars, game-over shell)
     combat-mechanics.ts # pure combat math/helpers used by combat.ts
     combat-gate.ts      # when combat actions are blocked (busy, confirms, end screens)
-    foe-queue.ts        # shuffled foe order and deferred spawns
+    foe-queue.ts        # shuffled foe order and permanent skips
     runtime.ts          # shared combat busy / generation guards
     theme.ts            # light/dark toggle and footer records
     battle-log.ts       # log lines, game-over log history

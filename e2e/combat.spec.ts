@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
+import { patchSaveSnapshot, reloadAfterSavePatch, readSaveSnapshot } from "./helpers/save.js";
 import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 
   test("attack resolves combat text", async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe("foe queue — run away", () => {
     expect(hp).toBeLessThanOrEqual(13);
   });
 
-  test("deferred foe id is stored after run", async ({ page }) => {
+  test("skipped foe id is stored and never reappears after run", async ({ page }) => {
     await startFreshRun(page);
     const foeBefore = await page.locator("#foe-name").textContent();
 
@@ -112,7 +112,24 @@ test.describe("foe queue — run away", () => {
 
     expect(deferred.length).toBe(1);
     expect(foeBefore?.length).toBeGreaterThan(0);
+    const current = await readSaveSnapshot(page);
+    expect(current.foeQueueIds).not.toContain(deferred[0]);
+    await reloadAfterSavePatch(page);
+    const restored = await readSaveSnapshot(page);
+    expect(restored.foeQueueIds).toEqual(current.foeQueueIds);
+    expect(restored.deferredFoeIds).toEqual(deferred);
+    await expect(page.locator("#foe-name")).not.toHaveText(foeBefore ?? "");
   });
+
+  test("Run is disabled when every remaining foe is needed to win", async ({ page }) => {
+    await startFreshRun(page);
+    const queue = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).snapshot.foeQueueIds as string[], STORAGE_KEY);
+    await patchSaveSnapshot(page, { foeQueueIds: queue.slice(0, 30) });
+    await reloadAfterSavePatch(page);
+    await expect(page.getByRole("button", { name: "Run", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Attack" })).toBeEnabled();
+  });
+
 });
 
 

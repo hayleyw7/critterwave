@@ -1,7 +1,6 @@
 import {
   applyPlayerStatsForWave,
   buildFoeOrder as buildFoeOrderForHero,
-  buildQueueCycleFromWave,
   makeFoeFromQueueHead,
   pickFoeFromOrder,
   refreshWaveFoeFromTemplate,
@@ -27,20 +26,21 @@ export function restoreFoeQueueState(
   snapshot: GameSnapshot,
   order: FoeTemplate[]
 ): { queue: string[]; deferred: string[] } {
-  if (snapshot.foeQueueIds && snapshot.foeQueueIds.length > 0) {
-    return {
-      queue: snapshot.foeQueueIds,
-      deferred: snapshot.deferredFoeIds ?? [],
-    };
-  }
-  const cycle = buildQueueCycleFromWave(order, snapshot.wave);
-  if (snapshot.foe?.id) {
-    const idx = cycle.indexOf(snapshot.foe.id);
-    if (idx >= 0) {
-      return { queue: cycle.slice(idx), deferred: [] };
-    }
-  }
-  return { queue: cycle, deferred: [] };
+  const ids = order.map(foe => foe.id);
+  const allowed = new Set(ids);
+  const current = snapshot.foe?.id;
+  const skipped = [...new Set(snapshot.deferredFoeIds ?? [])]
+    .filter(id => allowed.has(id) && id !== current);
+  const skippedSet = new Set(skipped);
+  const start = current && allowed.has(current)
+    ? ids.indexOf(current)
+    : Math.min(Math.max(0, snapshot.wave - 1), ids.length - 1);
+  const savedQueue = snapshot.foeQueueIds?.length ? snapshot.foeQueueIds : ids.slice(start);
+  const remaining = [...new Set(savedQueue)].filter(id => allowed.has(id) && !skippedSet.has(id));
+  const queue = current && allowed.has(current)
+    ? [current, ...remaining.filter(id => id !== current)]
+    : remaining;
+  return { queue, deferred: skipped };
 }
 
 export function spawnFoeFromQueue(): Enemy {

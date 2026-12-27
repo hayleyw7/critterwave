@@ -21,14 +21,8 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     ) as { musicLevel?: string; sfxLevel?: string };
     expect(save).toMatchObject({ musicLevel: "low", sfxLevel: "off" });
     await page.reload();
-    await expect(page.locator("#music-level-btn")).toHaveAttribute(
-      "aria-label",
-      /Music: Low/
-    );
-    await expect(page.locator("#sfx-level-btn")).toHaveAttribute(
-      "aria-label",
-      /SFX: Off. Sound effects volume/
-    );
+    await expect(page.locator('input[name="game-music"][value="low"]')).toBeChecked();
+    await expect(page.locator('input[name="game-sfx"][value="off"]')).toBeChecked();
   });
 
   test("new run confirm survives reload", async ({ page }) => {
@@ -69,7 +63,8 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
       position: { x: 12, y: 12 },
     });
     await expect(page.locator("#confirm-overlay")).toHaveClass(/hidden/);
-    await expect(page.getByLabel("Combat actions")).toBeVisible();
+    await expect(page.locator("#settings-overlay")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Clear Data", exact: true })).toBeFocused();
   });
 
   for (const colorMode of ["dark", "light"] as const) {
@@ -77,7 +72,9 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
       await page.setViewportSize({ width: 390, height: 844 });
       await startFreshRun(page);
       if (colorMode === "light") {
-        await page.getByRole("button", { name: "Switch to light mode" }).click();
+        await page.getByRole("button", { name: "Settings", exact: true }).click();
+        await page.locator('input[name="game-theme"][value="light"]').check();
+        await page.getByRole("button", { name: "Close settings" }).click();
       }
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorMode);
       await clickFooterMenuButton(page, "Clear Data");
@@ -159,14 +156,8 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     expect(parsed.musicLevel).toBe("low");
     expect(parsed.sfxLevel).toBe("off");
     await page.reload();
-    await expect(page.locator("#music-level-btn")).toHaveAttribute(
-      "aria-label",
-      /Music: Low/
-    );
-    await expect(page.locator("#sfx-level-btn")).toHaveAttribute(
-      "aria-label",
-      /SFX: Off. Sound effects volume/
-    );
+    await expect(page.locator('input[name="game-music"][value="low"]')).toBeChecked();
+    await expect(page.locator('input[name="game-sfx"][value="off"]')).toBeChecked();
   });
 
   test("restores mid-run save after reload", async ({ page }) => {
@@ -240,6 +231,32 @@ test.describe("combat hints — save persistence", () => {
 });
 
 test.describe("persistence — storage key migration", () => {
+  test("converts a legacy wave-55 run to wave 17 without changing its level or losing the original", async ({ page }) => {
+    await startFreshRun(page);
+    const oldRaw = await page.evaluate(key => {
+      sessionStorage.setItem("critterwave-skip-exit-flush", "1");
+      const data = JSON.parse(localStorage.getItem(key)!);
+      delete data.campaignWaves;
+      data.bestWave = 56;
+      data.runsPlayed = 4;
+      data.snapshot.wave = 55;
+      data.snapshot.player.maxHp = 35;
+      data.snapshot.player.hp = 26;
+      const raw = JSON.stringify(data);
+      localStorage.setItem(key, raw);
+      return raw;
+    }, STORAGE_KEY);
+    await reloadAfterSavePatch(page);
+    await expect(page.locator("#wave-banner")).toHaveText("Wave 17 / 30");
+    await expect(page.locator("#player-level")).toHaveText("6");
+    await expect(page.locator("#stat-best-wave")).toHaveText("16");
+    await expect(page.locator("#player-hp-text")).toHaveText("26/35");
+    expect(await page.evaluate(() => localStorage.getItem("critterwave-legacy-100-backup"))).toBe(oldRaw);
+    await page.reload();
+    await expect(page.locator("#wave-banner")).toHaveText("Wave 17 / 30");
+    await expect(page.locator("#player-level")).toHaveText("6");
+  });
+
   test("migrates legacy v6 save to v1.1 on boot", async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.removeItem("critterwave-v1.1");
@@ -252,12 +269,12 @@ test.describe("persistence — storage key migration", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Play", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Which critter are you?" })).toBeVisible();
-    await expect(page.locator("#stat-best-wave")).toHaveText("8");
+    await expect(page.locator("#stat-best-wave")).toHaveText("2");
     const keys = await page.evaluate(() => ({
       current: localStorage.getItem("critterwave-v1.1"),
       legacy: localStorage.getItem("critterwave-v6"),
     }));
-    expect(keys.current).toContain('"bestWave":8');
+    expect(keys.current).toContain('"bestWave":2');
     expect(keys.legacy).toBeNull();
   });
 });

@@ -2,9 +2,7 @@ import { el } from "./dom.js";
 import type { GamePhase } from "../lib/save-validation.js";
 import { readPersistedFields, withSaveMeta } from "./persistence.js";
 import {
-  channelLevelLabel,
   channelLevelMultiplier,
-  nextChannelLevel,
   resolveMusicLevelFromSave,
   resolveSfxLevelFromSave,
   type SoundChannelLevel,
@@ -155,6 +153,8 @@ let sfxGain: GainNode | null = null;
 let musicLevel: SoundChannelLevel = "high";
 let bgmPhase: GamePhase | "setup" = "setup";
 let sfxLevel: SoundChannelLevel = "high";
+let globallyMuted = false;
+const GLOBAL_MUTE_KEY = "critterwave-global-muted";
 let unlocked = false;
 let currentTrack: BgmTrack = "none";
 let bgmStep = 0;
@@ -217,17 +217,17 @@ function applyGainLevels(): void {
   if (!masterGain || !bgmGain || !sfxGain) {
     return;
   }
-  masterGain.gain.value = isPageInactive() ? 0 : 1;
+  masterGain.gain.value = isPageInactive() || globallyMuted ? 0 : 1;
   bgmGain.gain.value = BGM_MASTER_GAIN * channelLevelMultiplier(musicLevel, "music");
   sfxGain.gain.value = SFX_MASTER_GAIN * channelLevelMultiplier(sfxLevel, "sfx");
 }
 
 function canPlayBgm(): boolean {
-  return !isPageInactive() && musicLevel !== "off" && unlocked && ensureGraph();
+  return !globallyMuted && !isPageInactive() && musicLevel !== "off" && unlocked && ensureGraph();
 }
 
 function canPlaySfx(): boolean {
-  return !isPageInactive() && sfxLevel !== "off" && unlocked && ensureGraph();
+  return !globallyMuted && !isPageInactive() && sfxLevel !== "off" && unlocked && ensureGraph();
 }
 
 function playOscillator(
@@ -590,7 +590,7 @@ function startBgm(track: BgmTrack): void {
   currentTrack = track;
   bgmStep = 0;
   shuffleCombatPlaylist();
-  if (track === "none" || isPageInactive() || musicLevel === "off" || !unlocked) {
+  if (track === "none" || isPageInactive() || globallyMuted || musicLevel === "off" || !unlocked) {
     return;
   }
   if (!ensureGraph()) {
@@ -674,6 +674,9 @@ export function initAudioFromSave(opts?: {
     soundMuted: opts?.soundMuted,
     soundVolumePreset: opts?.soundVolumePreset,
   });
+  if (musicLevel === "medium") musicLevel = "high";
+  if (sfxLevel === "medium") sfxLevel = "high";
+  try { globallyMuted = localStorage.getItem(GLOBAL_MUTE_KEY) === "1"; } catch { globallyMuted = false; }
   applyGainLevels();
   updateAudioToggleUi();
 }
@@ -703,69 +706,54 @@ export async function unlockAudio(): Promise<boolean> {
   return true;
 }
 
-export function closeFooterDropdowns(): void {
-  el.footerMore.open = false;
-  el.footerSound.open = false;
-}
-
 export function updateAudioToggleUi(): void {
-  const musicLabel = channelLevelLabel(musicLevel);
-  const sfxLabel = channelLevelLabel(sfxLevel);
-  el.musicLevelBtn.textContent = `Music: ${musicLabel}`;
-  el.musicLevelBtn.setAttribute("aria-pressed", musicLevel === "off" ? "false" : "true");
-  el.musicLevelBtn.setAttribute(
-    "aria-label",
-    `Music: ${musicLabel}. Click to change.`
-  );
-  el.musicLevelBtn.classList.toggle("sound-level-off", musicLevel === "off");
-
-  el.sfxLevelBtn.textContent = `SFX: ${sfxLabel}`;
-  el.sfxLevelBtn.setAttribute("aria-pressed", sfxLevel === "off" ? "false" : "true");
-  el.sfxLevelBtn.setAttribute(
-    "aria-label",
-    `SFX: ${sfxLabel}. Sound effects volume. Click to change.`
-  );
-  el.sfxLevelBtn.classList.toggle("sound-level-off", sfxLevel === "off");
-
-  el.soundMenuToggle.classList.toggle("meta-btn-muted", musicLevel === "off" && sfxLevel === "off");
+  for (const [name, level] of [["game-music", musicLevel], ["game-sfx", sfxLevel]]) {
+    for (const radio of document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) radio.checked = radio.value === (globallyMuted ? "off" : level);
+  }
+  const muted = globallyMuted || (musicLevel === "off" && sfxLevel === "off");
+  el.soundToggle.classList.toggle("meta-btn-muted", muted);
+  el.soundToggle.setAttribute("aria-pressed", String(muted));
+  el.soundToggle.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound");
+  el.soundToggle.setAttribute("title", muted ? "Unmute sound" : "Mute sound");
 }
 
-export function cycleMusicLevel(): void {
-  el.footerMore.open = false;
-  musicLevel = nextChannelLevel(musicLevel);
+function saveGlobalMute(): void {
+  try { if (globallyMuted) localStorage.setItem(GLOBAL_MUTE_KEY, "1"); else localStorage.removeItem(GLOBAL_MUTE_KEY); } catch { /* unavailable */ }
+}
+
+function refreshAudio(): void {
   applyGainLevels();
   updateAudioToggleUi();
-  if (musicLevel === "off") {
-    stopBgmTimer();
-    currentTrack = "none";
-  } else if (unlocked) {
-    syncBgmForPhase(bgmPhase);
-  }
+  syncBgmForPhase(bgmPhase);
+  saveGlobalMute();
   persistAudioPrefs();
 }
 
-export function cycleSfxLevel(): void {
-  el.footerMore.open = false;
-  sfxLevel = nextChannelLevel(sfxLevel);
-  applyGainLevels();
-  updateAudioToggleUi();
-  if (sfxLevel !== "off" && unlocked) {
-    sfxUiClick();
+export function toggleGlobalMute(): void {
+  if (globallyMuted) globallyMuted = false;
+  else if (musicLevel === "off" && sfxLevel === "off") { musicLevel = "high"; sfxLevel = "high"; }
+  else globallyMuted = true;
+  refreshAudio();
+}
+
+export function setChannelLevel(channel: "music" | "sfx", value: string): void {
+  if (value !== "high" && value !== "low" && value !== "off") return;
+  if (globallyMuted) {
+    musicLevel = "off"; sfxLevel = "off"; globallyMuted = false;
   }
-  persistAudioPrefs();
+  if (channel === "music") musicLevel = value; else sfxLevel = value;
+  refreshAudio();
+  if (channel === "sfx" && value !== "off" && unlocked) sfxUiClick();
 }
 
-export function toggleMusicMuted(): void {
-  cycleMusicLevel();
-}
-
-export function toggleSfxMuted(): void {
-  cycleSfxLevel();
-}
+export function cycleMusicLevel(): void { setChannelLevel("music", musicLevel === "high" ? "off" : musicLevel === "off" ? "low" : "high"); }
+export function cycleSfxLevel(): void { setChannelLevel("sfx", sfxLevel === "high" ? "off" : sfxLevel === "off" ? "low" : "high"); }
+export function toggleMusicMuted(): void { cycleMusicLevel(); }
+export function toggleSfxMuted(): void { cycleSfxLevel(); }
 
 export function syncBgmForPhase(phase: GamePhase | "setup"): void {
   bgmPhase = phase;
-  if (!unlocked || musicLevel === "off") {
+  if (!unlocked || globallyMuted || musicLevel === "off") {
     stopBgmTimer();
     currentTrack = "none";
     return;
