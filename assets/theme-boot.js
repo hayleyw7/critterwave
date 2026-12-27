@@ -64,6 +64,11 @@
       /* ignore corrupt save */
     }
   }
+  try {
+    var preference = localStorage.getItem("critterwave-theme-preference");
+    if (preference === "device") mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    else if (preference === "dark" || preference === "light") mode = preference;
+  } catch (_error) { /* use saved theme */ }
   document.documentElement.dataset.theme = mode;
   document.documentElement.style.colorScheme = mode;
   var meta = document.querySelector('meta[name="theme-color"]');

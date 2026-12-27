@@ -10,7 +10,7 @@ export const DANCE_TEACH_TEXT =
   "Dance may add HYPE — makes hits stronger, for you and/or the foe.";
 export const HEAL_TEACH_TEXT = "Restore HP — foe will hit back.";
 export const RUN_TEACH_TEXT =
-  "Run away — heal a little, face the next foe, and lose all HYPE.";
+  "Run away — skip this foe permanently, heal a little, and lose all HYPE.";
 
 /** @deprecated Use DANCE_TEACH_TEXT */
 export const DANCE_TEACH_BATTLE_TEXT = DANCE_TEACH_TEXT;

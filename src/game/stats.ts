@@ -1,9 +1,13 @@
-import { clampHype, HYPE_ATTACK_PER_LEVEL, playerStatsForWave } from "../lib/game-logic.js";
+import { canFleeWave, clampHype, HYPE_ATTACK_PER_LEVEL, playerStatsForWave } from "../lib/game-logic.js";
 import { CAMPAIGN_WAVES } from "./constants.js";
 import { gameState } from "./state.js";
 
 export function getCampaignLength(): number {
   return CAMPAIGN_WAVES;
+}
+
+export function canFleeCurrentWave(): boolean {
+  return canFleeWave(gameState.wave, CAMPAIGN_WAVES, gameState.foeQueue.length);
 }
 
 export function getHealMax(): number {

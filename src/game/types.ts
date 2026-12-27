@@ -91,7 +91,7 @@ export type GameSnapshot = {
   foeOrderIds?: string[];
   /** Active foe queue — front is the current encounter. */
   foeQueueIds?: string[];
-  /** Foes fled from; appended after the queue empties. */
+  /** Permanently skipped foes (legacy field name kept for saves). */
   deferredFoeIds?: string[];
   foeColorTheme?: FoeColorTheme;
   heroColorTheme?: HeroColorTheme;

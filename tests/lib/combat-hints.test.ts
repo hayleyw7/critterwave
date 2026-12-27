@@ -392,7 +392,7 @@ describe("combat hints — dance arming edge cases", () => {
   });
 
   it("formats attack teach copy from campaign length", () => {
-    expect(attackTeachText(100)).toBe("Defeat all 100 waves to win!");
+    expect(attackTeachText()).toBe("Defeat all 30 waves to win!");
   });
 
   it("uses plain and in teach copy strings", () => {
@@ -400,7 +400,7 @@ describe("combat hints — dance arming edge cases", () => {
       "Dance may add HYPE — makes hits stronger, for you and/or the foe."
     );
     expect(RUN_TEACH_TEXT).toBe(
-      "Run away — heal a little, face the next foe, and lose all HYPE."
+      "Run away — skip this foe permanently, heal a little, and lose all HYPE."
     );
     expect(HEAL_TEACH_TEXT).toBe("Restore HP — foe will hit back.");
     for (const text of [DANCE_TEACH_TEXT, RUN_TEACH_TEXT, HEAL_TEACH_TEXT]) {

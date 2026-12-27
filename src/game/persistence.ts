@@ -375,6 +375,11 @@ export function applySnapshot(snapshot: GameSnapshot): void {
   const queueState = restoreFoeQueueState(snapshot, gameState.foeOrder);
   gameState.foeQueue = queueState.queue;
   gameState.deferredFoeIds = queueState.deferred;
+  // Legacy campaigns could defer more foes than a 30-wave campaign can spare.
+  // Credit enough progress to finish their surviving queue rather than replay skipped foes.
+  if (gameState.phase === "combat" && gameState.foeQueue.length > 0) {
+    gameState.wave = Math.max(gameState.wave, CAMPAIGN_WAVES - gameState.foeQueue.length + 1);
+  }
   if (snapshot.heroColorTheme) {
     applyHeroColorTheme(snapshot.heroColorTheme);
   }

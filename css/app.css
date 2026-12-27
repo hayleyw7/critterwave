@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: calc(1rem + var(--safe-top)) calc(1rem + var(--safe-right)) calc(1rem + var(--safe-bottom)) calc(1rem + var(--safe-left));
   background: var(--bg-deep);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -26,12 +26,8 @@
 }
 
 @media (max-width: 600px) {
-  .help-overlay {
-    padding-block: calc(1rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-bottom));
-  }
-
   .help-panel {
-    max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 2rem - var(--safe-top) - var(--safe-bottom));
   }
 }
 
@@ -103,6 +99,27 @@
 .help-term {
   color: var(--gold);
   font-weight: normal;
+}
+
+.help-list:last-child { margin-bottom: 0; }
+
+.help-feedback {
+  color: var(--text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.help-feedback-icon {
+  color: var(--gold);
+  flex: none;
+}
+
+.help-feedback:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
 }
 
 .records-bar {
@@ -338,3 +355,36 @@ html[data-theme="light"] .help-footer-controls [aria-hidden="true"] {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Separate settings, with non-color-dependent native radio states. */
+.settings-panel { width: min(100%, 21rem); }
+.help-panel { padding-inline: calc(var(--space-4) + 16px); }
+.help-header .help-close { margin-inline-end: -16px; }
+@media (min-width: 601px) {
+  .help-panel { width: min(100%, calc(28rem + 32px)); }
+  .settings-panel { width: min(100%, calc(21rem + 32px)); }
+}
+.settings-copy .help-section-title { margin-top: var(--space-3); }
+.settings-row { border: 0; margin: 0 0 var(--space-2); padding: 0; min-inline-size: 0; }
+.settings-row legend { float: left; min-width: 4.2rem; padding: var(--space-1) 0; line-height: 1.2; }
+.settings-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-1); min-inline-size: 0; }
+.settings-choices .motion-choice { min-height: 28px; padding: 4px 6px; color: var(--text); font-family: var(--font-ui); cursor: pointer; }
+.settings-choices .motion-choice input { accent-color: var(--gold); }
+.settings-choices .motion-choice:hover { color: var(--text); }
+.sound-toggle { position: relative; }
+.sound-toggle .speaker-off, .sound-toggle.meta-btn-muted .speaker-on { display: none; }
+.sound-toggle.meta-btn-muted .speaker-off { display: inline; }
+.meta-actions > .meta-btn-icon:hover, .meta-actions > details > .meta-btn-icon:hover { border-color: var(--meta-btn-border); }
+.meta-actions > .meta-btn-icon:focus-visible, .meta-actions > details > .meta-btn-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-color: var(--meta-btn-border); }
+.meta-actions .new-run-toggle, .meta-actions .new-run-toggle:hover { color: var(--new-run-text); }
+@media (max-width: 420px) { .settings-row legend { min-width: 3.8rem; } .settings-choices { gap: 0 2px; } .settings-choices .motion-choice { padding-inline: 4px; } }
+@media (max-width: 380px) { .settings-row legend { float: none; } .settings-choices .motion-choice { padding-inline: 6px; } }
+
+.help-close, .help-close:hover { background: transparent; border-color: transparent; color: var(--text); font-size: 1.55rem; min-width: 44px; min-height: 44px; }
+.help-close:hover { color: var(--gold); }
+.help-close:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+
+.settings-copy .settings-clear-data, .settings-copy .settings-clear-data:hover { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); background: transparent; border: 0; min-height: 44px; padding: var(--space-2) 0; text-align: left; font-size: 1rem; }
+.settings-clear-data svg { color: var(--confirm-danger-ok-text); flex-shrink: 0; }
+.settings-copy .settings-clear-data:hover svg { color: var(--meta-danger-hover-text); }
+.settings-clear-data:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

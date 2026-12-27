@@ -4,10 +4,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   LEGACY_STORAGE_KEYS,
+  LEGACY_CAMPAIGN_BACKUP_KEY,
   STORAGE_KEY,
 } from "../../src/game/storage-keys.js";
 import {
   getStorageRaw,
+  clearLegacyCampaignBackup,
   loadSave,
   migrateLegacyStorageKey,
 } from "../../src/game/save-io.js";
@@ -71,7 +73,7 @@ describe("save-io — storage key migration", () => {
 
     migrateLegacyStorageKey();
 
-    expect(loadSave("dark").bestWave).toBe(99);
+    expect(loadSave("dark").bestWave).toBe(29);
     expect(localStorage.getItem(legacyKey)).not.toBeNull();
   });
 
@@ -82,8 +84,33 @@ describe("save-io — storage key migration", () => {
       JSON.stringify({ bestWave: 4, runsPlayed: 2, colorMode: "dark" })
     );
 
-    expect(getStorageRaw()).toContain('"bestWave":4');
+    expect(getStorageRaw()).toContain('"bestWave":1');
     expect(localStorage.getItem(legacyKey)).toBeNull();
-    expect(loadSave("dark").bestWave).toBe(4);
+    expect(loadSave("dark").bestWave).toBe(1);
   });
+  it("preserves original legacy data and converts active wave 55 to wave 17 exactly once", () => {
+    const raw = JSON.stringify({
+      bestWave: 56, runsPlayed: 3, colorMode: "light", musicLevel: "low",
+      snapshot: { wave: 55, phase: "combat", player: { hp: 26 }, foeQueueIds: ["b", "c"], deferredFoeIds: ["a"] },
+    });
+    localStorage.setItem(STORAGE_KEY, raw);
+    const migrated = JSON.parse(getStorageRaw()!);
+    expect(migrated).toMatchObject({ campaignWaves: 30, bestWave: 16, runsPlayed: 3,
+      colorMode: "light", musicLevel: "low", snapshot: { wave: 17, phase: "combat",
+        player: { hp: 26 }, foeQueueIds: ["b", "c"], deferredFoeIds: ["a"] } });
+    expect(localStorage.getItem(LEGACY_CAMPAIGN_BACKUP_KEY)).toBe(raw);
+    expect(JSON.parse(getStorageRaw()!)).toEqual(migrated);
+    clearLegacyCampaignBackup();
+    expect(localStorage.getItem(LEGACY_CAMPAIGN_BACKUP_KEY)).toBeNull();
+  });
+
+  it("archives an old completed campaign without falsely declaring a 2.0 victory", () => {
+    const raw = JSON.stringify({ bestWave: 100, runsPlayed: 2, snapshot: { wave: 100, phase: "victory" } });
+    localStorage.setItem(STORAGE_KEY, raw);
+    const migrated = JSON.parse(getStorageRaw()!);
+    expect(migrated).toMatchObject({ bestWave: 30, runsPlayed: 2, setupActive: true });
+    expect(migrated.snapshot).toBeUndefined();
+    expect(localStorage.getItem(LEGACY_CAMPAIGN_BACKUP_KEY)).toBe(raw);
+  });
+
 });

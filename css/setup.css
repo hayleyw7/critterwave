@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-5);
+  padding: calc(var(--space-5) + var(--safe-top)) calc(var(--space-5) + var(--safe-right)) calc(var(--space-5) + var(--safe-bottom)) calc(var(--space-5) + var(--safe-left));
   background: var(--title-screen-background);
 }
 
@@ -15,7 +15,7 @@ html[data-theme="light"] .character-setup {
 
 .setup-panel {
   width: min(100%, 720px);
-  max-height: 92dvh;
+  max-height: min(92dvh, calc(100dvh - 2 * var(--space-5) - var(--safe-top) - var(--safe-bottom)));
   overflow-y: auto;
   padding: var(--space-5);
   border: 2px solid var(--panel-edge);

@@ -94,7 +94,7 @@ describe("persistence — withSaveMeta and readPersistedFields", () => {
     gameState.currentColorMode = "light";
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ bestWave: 3, runsPlayed: 2, colorMode: "dark" })
+      JSON.stringify({ campaignWaves: 30, bestWave: 3, runsPlayed: 2, colorMode: "dark" })
     );
 
     const meta = withSaveMeta({ playerEmoji: "🐱" });
@@ -107,6 +107,7 @@ describe("persistence — withSaveMeta and readPersistedFields", () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        campaignWaves: 30,
         bestWave: 3,
         runsPlayed: 2,
         colorMode: "dark",
@@ -127,6 +128,7 @@ describe("persistence — withSaveMeta and readPersistedFields", () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        campaignWaves: 30,
         bestWave: 1,
         runsPlayed: 1,
         colorMode: "dark",

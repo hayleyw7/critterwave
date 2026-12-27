@@ -27,7 +27,7 @@
   box-shadow: 0 0 30px rgba(251, 113, 133, 0.3);
 
   max-width: min(90%, 32rem);
-  max-height: calc(100vh - var(--space-8));
+  max-height: calc(100dvh - var(--space-8) - var(--safe-top) - var(--safe-bottom));
   overflow-y: auto;
 }
 
@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4);
+  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right)) calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   overflow-y: auto;
   background: var(--bg-deep);
 }

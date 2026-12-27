@@ -7,7 +7,7 @@ test.describe("security — debug hooks", () => {
     await page.goto("/?debug=win");
     await expect(page.locator("#game-over")).toBeVisible({ timeout: 10_000 });
     await expect(page.locator("#game-over-tag")).toHaveText("YOU WIN!");
-    await expect(page.locator("#game-over-summary")).toContainText(/100 waves cleared/i);
+    await expect(page.locator("#game-over-summary")).toContainText(/30 waves cleared/i);
     await expect(page.locator(".game-over-log")).not.toHaveAttribute("open", "");
   });
 

@@ -9,7 +9,7 @@ import { applyFoeColorTheme, applyHeroColorTheme } from "./colors.js";
 import { el } from "./dom.js";
 import { syncFirstHypeFlashes, renderHypeMeter } from "./hype-ui.js";
 import { gameState } from "./state.js";
-import { getCampaignLength, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
+import { canFleeCurrentWave, getCampaignLength, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
 import { syncCombatHintClasses } from "./teach-popups.js";
 import { renderRecords } from "./theme.js";
 import { setHpBar } from "./ui-bars.js";
@@ -94,6 +94,11 @@ export function render(): void {
   el.gameOverLog.open = false;
   renderGameOverBattleLog();
   el.actions.classList.toggle("hidden", inEndScreen);
+  const runBtn = el.runBtn as HTMLButtonElement;
+  runBtn.disabled = !canFleeCurrentWave();
+  runBtn.title = runBtn.disabled
+    ? (gameState.wave >= getCampaignLength() ? "No fleeing the final foe" : "All remaining foes are needed to win")
+    : "Skip this foe permanently";
   syncFirstHypeFlashes();
   syncCombatHintClasses();
   gameState.suppressTeachFlashesThisRender = false;

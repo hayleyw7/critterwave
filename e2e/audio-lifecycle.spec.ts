@@ -42,14 +42,11 @@ test("music pauses while hidden, resumes at the same volume, and stays off if mu
   await page.getByRole("textbox", { name: "Name" }).fill("Moonberry");
   await page.getByRole("button", { name: "Fight!" }).click();
   await expect(page.getByRole("button", { name: "Attack" })).toBeEnabled();
-  const sound = page.locator("details").filter({ has: page.locator("#music-level-btn") });
-  const music = page.getByRole("button", { name: /Music:/ });
-  // High → Off → Low, to verify a non-default setting survives.
-  await sound.locator("summary").click();
-  await expect(music).toContainText("Music: High");
-  await music.click();
-  await music.click();
-  await expect(music).toContainText("Music: Low");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const low = page.locator('input[name="game-music"][value="low"]');
+  const off = page.locator('input[name="game-music"][value="off"]');
+  await low.check();
+  await expect(low).toBeChecked();
   await expect.poll(async () => (await state()).notes).toBeGreaterThan(0);
 
   await visibility("hide");
@@ -61,18 +58,14 @@ test("music pauses while hidden, resumes at the same volume, and stays off if mu
   await visibility("show");
   await expect.poll(async () => (await state()).state).toBe("running");
   await expect.poll(async () => (await state()).notes).toBeGreaterThan(paused.notes);
-  await expect(music).toContainText("Music: Low");
-
-  // Low → Medium → High → Off.
-  await music.click();
-  await music.click();
-  await music.click();
-  await expect(music).toContainText("Music: Off");
+  await expect(low).toBeChecked();
+  await off.check();
+  await expect(off).toBeChecked();
   await visibility("hide");
   await visibility("show");
   await expect.poll(async () => (await state()).state).toBe("running");
   const muted = await state();
   await page.waitForTimeout(400);
   expect((await state()).notes).toBe(muted.notes);
-  await expect(music).toContainText("Music: Off");
+  await expect(off).toBeChecked();
 });

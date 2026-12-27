@@ -10,6 +10,7 @@ import {
 import { MOBILE_TEACH_LAYOUT_MQ } from "./constants.js";
 import { el } from "./dom.js";
 import { gameState } from "./state.js";
+import { canFleeCurrentWave } from "./stats.js";
 import type { CombatTeachPopupId } from "./types.js";
 
 export function clearFooterTeachPopupPosition(popup: HTMLElement): void {
@@ -251,6 +252,7 @@ export function syncCombatHintClasses(): void {
   );
   const showRun =
     gameState.foe !== null &&
+    canFleeCurrentWave() &&
     shouldShowRunHint(
       gameState.combatHints,
       gameState.player.hp,
