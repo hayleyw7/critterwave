@@ -1,4 +1,5 @@
 import { test, expect, type Locator } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { INTRO_SEEN_KEY, STORAGE_KEY } from "../src/game/storage-keys.js";
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -517,6 +518,10 @@ test("Help fits typical phones without scrolling, and scrolls on short windows",
   await page.getByRole("button", { name: "Fight!" }).click();
   await page.getByRole("button", { name: "How to play" }).click();
   const panel = page.locator("#help-panel");
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const versionLabel = panel.locator(".help-version");
+  await expect(versionLabel).toHaveText(`Version ${version}`);
+  await expect(versionLabel).toHaveCSS("text-align", "right");
   const dimensions = () => panel.evaluate(async el => {
     await document.fonts.ready;
     const bounds = el.getBoundingClientRect();
@@ -528,6 +533,7 @@ test("Help fits typical phones without scrolling, and scrolls on short windows",
     expect(size.top).toBeGreaterThanOrEqual(16);
     expect(size.bottom).toBeLessThanOrEqual(height! - 16);
     expect(size.overflow, `Help overflow at ${width}×${height}`).toBeLessThanOrEqual(1);
+    await expect(versionLabel).toBeInViewport();
   }
   await page.setViewportSize({ width: 390, height: 440 });
   expect((await dimensions()).overflow).toBeGreaterThan(1);
@@ -536,6 +542,8 @@ test("Help fits typical phones without scrolling, and scrolls on short windows",
     await link.scrollIntoViewIfNeeded();
     await expect(link).toBeInViewport();
   }
+  await versionLabel.scrollIntoViewIfNeeded();
+  await expect(versionLabel).toBeInViewport();
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(panel).toHaveCSS("max-height", "612px");
 });

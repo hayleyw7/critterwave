@@ -27,7 +27,8 @@ if (!fs.existsSync(templatePath)) {
 }
 
 const template = fs.readFileSync(templatePath, "utf8");
-let output = resolveIncludes(template);
+const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+let output = resolveIncludes(template).replaceAll("{{APP_VERSION}}", version);
 output = injectGameScriptCacheBust(output);
 fs.writeFileSync(outputPath, output);
 
