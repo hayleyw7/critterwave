@@ -146,6 +146,7 @@ test("battle cards switch at 615px without overlapping stats, including just abo
   await startFreshRun(page);
   for (const width of [535, 615, 616]) {
     await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator(".portrait-notice")).toBeHidden();
     await expect(page.locator("#player-panel")).toHaveCSS("display", width <= 615 ? "contents" : "grid");
     for (const group of await page.locator(".stat-group").all()) {
       const fits = await group.evaluate(el => {

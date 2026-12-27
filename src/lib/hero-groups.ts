@@ -10,7 +10,7 @@ export function isMobileHeroPickerViewport(
   matches: (query: string) => boolean = (query) =>
     typeof window !== "undefined" && window.matchMedia(query).matches
 ): boolean {
-  return matches(MOBILE_HERO_PICKER_MEDIA) || matches("(pointer: coarse) and (hover: none)");
+  return matches(MOBILE_HERO_PICKER_MEDIA);
 }
 
 export function isHeroEmojiHiddenInPicker(emoji: string, mobile: boolean): boolean {
