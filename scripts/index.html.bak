@@ -48,7 +48,6 @@
   </head>
   <body class="is-booting">
     <div class="crt-overlay" aria-hidden="true"></div>
-    <aside class="portrait-notice" aria-label="Portrait orientation required">Rotate your device to portrait.</aside>
     <main id="title-screen" class="title-screen" aria-labelledby="title-screen-wordmark">
       <h1 id="title-screen-wordmark">Critterwave</h1>
       <button id="title-screen-play" type="button">Play</button>
@@ -453,6 +452,6 @@
       </footer>
     </div>
 
-    <script type="module" src="js/game.js?v=1798361988442"></script>
+    <script type="module" src="js/game.js?v=1798363099589"></script>
   </body>
 </html>

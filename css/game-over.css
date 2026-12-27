@@ -44,8 +44,13 @@
 }
 
 .game-over.game-victory {
-  background: var(--overlay-scrim-victory);
-  backdrop-filter: blur(2px);
+  background: var(--bg-deep);
+  backdrop-filter: none;
+}
+
+/* The result heading is a programmatic focus target, not a control. */
+.game-over-tag:focus {
+  outline: none;
 }
 
 .victory-emoji-layer {

@@ -315,6 +315,7 @@ export function applyHeroChoice(emoji: string, label: string): void {
 
 export function resolvePickerHeroEmoji(emoji: string): string {
   const mobile = isMobileHeroPickerViewport();
+  if (heroPickerEmojisForViewport(HERO_PICKER_ORDER, mobile).includes(emoji)) return emoji;
   const remPx =
     typeof window !== "undefined"
       ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
@@ -344,7 +345,7 @@ function trimHeroPickerGridToFullRows(
   candidates: readonly string[],
   columns: number
 ): string[] {
-  const trimmed = trimHeroPickerEmojisToFullRows(candidates, columns);
+  const trimmed = trimHeroPickerEmojisToFullRows(candidates, columns, gameState.pendingHeroEmoji);
   const trimmedSet = new Set(trimmed);
   for (const btn of [...grid.querySelectorAll<HTMLButtonElement>(".emoji-pick")]) {
     if (!trimmedSet.has(btn.dataset.emoji ?? "")) {
@@ -390,7 +391,12 @@ function bindHeroPickerViewportListener(): void {
     if (!el.gameShell.classList.contains("setup-active")) {
       return;
     }
+    const focused = document.activeElement?.closest<HTMLButtonElement>(".emoji-pick")?.dataset.emoji;
     buildHeroPicker();
+    if (focused) {
+      const match = [...el.heroPicker.querySelectorAll<HTMLButtonElement>(".emoji-pick")].find(btn => btn.dataset.emoji === focused);
+      (match ?? el.heroPicker.querySelector<HTMLElement>(".emoji-pick.selected"))?.focus();
+    }
   };
   window.addEventListener("resize", heroPickerViewportListener);
 }
@@ -418,7 +424,7 @@ export function buildHeroPicker(): void {
   if (columns <= 1 && grid.clientWidth > 0) {
     columns = estimateHeroPickerColumnCount(grid.clientWidth, remPx);
   }
-  let trimmed = trimHeroPickerEmojisToFullRows(candidates, columns);
+  let trimmed = trimHeroPickerEmojisToFullRows(candidates, columns, gameState.pendingHeroEmoji);
   const trimmedSet = new Set(trimmed);
 
   for (const hero of HEROES) {
@@ -482,6 +488,8 @@ export function showSetup(): void {
   gameState.pendingHeroLabel = getHeroLabelForEmoji(gameState.pendingHeroEmoji);
   gameState.setupHintForced = false;
   updateSetupSubtitle();
+  el.setupOverlay.classList.remove("hidden");
+  el.gameShell.classList.add("setup-active");
   buildHeroPicker();
   bindHeroPickerViewportListener();
   el.heroNameInput.value = save.heroName ?? "";
@@ -489,8 +497,6 @@ export function showSetup(): void {
   buildHeroColorSwatches(persistSetupDraft);
   applyHeroColorTheme(gameState.pendingHeroColorTheme);
   updateSetupStartButton();
-  el.setupOverlay.classList.remove("hidden");
-  el.gameShell.classList.add("setup-active");
   activateModal(el.setupOverlay);
   el.heroPicker.querySelector<HTMLElement>(".emoji-pick.selected")?.focus({ preventScroll: true });
   persistSetupDraft();

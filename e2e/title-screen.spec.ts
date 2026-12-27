@@ -137,8 +137,7 @@ test("mobile rotates safely and Play opens the picker", async ({ browser, baseUR
   const page = await context.newPage();
   await page.goto(baseURL!);
   const play = page.getByRole("button", { name: "Play", exact: true });
-  await expect(page.getByText("Rotate your device to portrait.")).toBeVisible();
-  await expect(play).toBeHidden();
+  await expect(play).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(play).toBeVisible();
   for (const width of [320, 360, 390, 430, 558, 650]) {
