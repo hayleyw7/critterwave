@@ -137,7 +137,8 @@ test("mobile rotates safely and Play opens the picker", async ({ browser, baseUR
   const page = await context.newPage();
   await page.goto(baseURL!);
   const play = page.getByRole("button", { name: "Play", exact: true });
-  await expect(play).toBeVisible();
+  await expect(page.getByText("Rotate your device to portrait.")).toBeVisible();
+  await expect(play).toBeHidden();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(play).toBeVisible();
   for (const width of [320, 360, 390, 430, 558, 650]) {
@@ -487,6 +488,8 @@ test("the restart icon opens the existing New Run confirmation", async ({ page }
   await expect(page.getByRole("button", { name: "Attack", exact: true })).toBeEnabled();
   const menu = page.getByRole("button", { name: "New Run", exact: true });
   await expect(menu.locator("svg")).toBeVisible();
+  const iconColorsMatch = () => page.evaluate(() => getComputedStyle(document.getElementById("quit-btn")!).color === getComputedStyle(document.getElementById("help-btn")!).color);
+  await expect.poll(iconColorsMatch).toBe(true);
   await menu.click();
   const dialog = page.getByRole("dialog", { name: "Start a new run?" });
   await expect(dialog).toBeVisible();
@@ -495,6 +498,7 @@ test("the restart icon opens the existing New Run confirmation", async ({ page }
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.locator('input[name="game-theme"][value="light"]').check();
   await page.getByRole("button", { name: "Close settings" }).click();
+  await expect.poll(iconColorsMatch).toBe(true);
   await menu.click();
   await expectOpaqueDialog(dialog, "#confirm-panel");
   await dialog.getByRole("button", { name: "Cancel" }).click();

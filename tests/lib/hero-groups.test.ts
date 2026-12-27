@@ -60,7 +60,6 @@ describe("mobile hero picker visibility", () => {
     expect(
       isMobileHeroPickerViewport((query) => query === "(max-width: 480px)")
     ).toBe(true);
-    expect(isMobileHeroPickerViewport((query) => query === "(pointer: coarse) and (hover: none)")).toBe(true);
     expect(isMobileHeroPickerViewport(() => false)).toBe(false);
   });
 
@@ -114,7 +113,7 @@ describe("hero picker row trimming", () => {
     ]);
   });
 
-  it("retains the selected critter when rotation would otherwise trim its row", () => {
+  it("retains the selected critter when resizing would otherwise trim its row", () => {
     const order = ["🐱", "🐭", "🐻", "🦁", "🐯", "🐰", "🦊"];
     const visible = trimHeroPickerEmojisToFullRows(order, 5, "🦊");
     expect(visible).toEqual(["🐱", "🐭", "🐻", "🦁", "🦊"]);
