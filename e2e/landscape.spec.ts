@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DANCE_OPENERS, DANCE_RESPONSES } from "../src/content/dance-responses.js";
+import { FOES } from "../src/data/foes-data.js";
 
 const landscape = { width: 844, height: 390 };
 const portrait = { width: 390, height: 844 };
@@ -117,6 +119,56 @@ test("victory overlay stays opaque in both themes and orientations", async ({ br
       await expect(overlay.locator(".victory-emoji-layer")).toBeVisible();
       await withinViewport(page, ["#game-over .game-over-panel", "#restart-btn"]);
     }
+  }
+  await context.close();
+});
+
+
+test("landscape battle messages fit without shifting controls or scrolling", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, isMobile: true, hasTouch: true, viewport: landscape, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto(baseURL!);
+  await page.getByRole("button", { name: "Play", exact: true }).tap();
+  await page.locator(".emoji-pick").first().click();
+  await page.locator("#hero-name-input").fill("Moonberry");
+  await page.locator("#setup-start-btn").tap();
+  await expect(page.locator("#cmd-attack")).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready);
+  const selectors = [".battle-stage", ".hero-status", ".enemy-status", "#hero-emoji", "#foe-emoji", ".dialog-box", ".command-menu", "#cmd-attack", "#cmd-heal", "#cmd-dance", "#cmd-run", ".records-bar"];
+  const longestFoe = [...FOES].sort((a, b) => b.name.length - a.name.length)[0]!.name;
+  const messages = [
+    ["You cha-cha with unearned swagger. +1 HYPE", "Skulking Skunk whispers teach me with awe."],
+    ...DANCE_OPENERS.flatMap(opener => DANCE_RESPONSES.map(response => [opener + " MAX HYPE", response.message.replace("{foe}", longestFoe) + " MAX HYPE"])),
+    [`You hit ${longestFoe} for 999 damage.`, `${longestFoe} hits you for 999 damage.`],
+  ];
+  for (const viewport of [landscape, { width: 760, height: 360 }, { width: 667, height: 375 }, { width: 568, height: 320 }, { width: 1024, height: 600 }]) {
+    await page.setViewportSize(viewport);
+    const failures = await page.evaluate(({selectors, messages}) => {
+      const log = document.querySelector<HTMLElement>("#battle-text")!;
+      const box = document.querySelector<HTMLElement>(".dialog-box")!;
+      const bounds = () => JSON.stringify(selectors.map(selector => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return [rect.x, rect.y, rect.width, rect.height];
+      }));
+      log.textContent = "A foe appears!";
+      const before = bounds();
+      const failures: string[] = [];
+      for (const lines of messages) {
+        log.replaceChildren(...lines.map((text, index) => {
+          const span = document.createElement("span");
+          span.className = `battle-line battle-${index ? "foe" : "player"}`;
+          span.textContent = text;
+          return span;
+        }));
+        if (bounds() !== before) failures.push("Layout shifted: " + lines.join(" / "));
+        if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) {
+          failures.push(`Message doesn't fit (${box.scrollHeight}/${box.clientHeight}): ${lines.join(" / ")}`);
+        }
+        if (failures.length >= 5) break;
+      }
+      return failures;
+    }, { selectors, messages });
+    expect(failures, JSON.stringify(viewport)).toEqual([]);
   }
   await context.close();
 });
