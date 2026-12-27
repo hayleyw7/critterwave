@@ -101,7 +101,16 @@
   font-weight: normal;
 }
 
-.help-list:last-child { margin-bottom: 0; }
+.help-list:last-child,
+.help-copy .help-list:last-of-type { margin-bottom: 0; }
+
+.help-copy .help-version {
+  margin: var(--space-3) 0 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  line-height: 1.25;
+  text-align: right;
+}
 
 .help-feedback {
   color: var(--text);
