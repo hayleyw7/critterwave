@@ -2,7 +2,7 @@ import { CAMPAIGN_WAVE_COUNT } from "../lib/game-logic.js";
 import { COLOR_THEME_IDS, DEFAULT_COLOR_THEME } from "../lib/color-themes.js";
 import type { HeroColorTheme } from "./types.js";
 
-export const HYPE_METER_FLASH_MS = 450 * 3 + 50;
+export const HYPE_METER_FLASH_MS = 450 + 50;
 export { LEGACY_STORAGE_KEYS, STORAGE_KEY } from "./storage-keys.js";
 export const CAMPAIGN_WAVES = CAMPAIGN_WAVE_COUNT;
 export const FOE_POOF_MS = 450;

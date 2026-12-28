@@ -576,7 +576,7 @@ html[data-theme="light"] .foe-hype-fill {
 .hype-stat-wrap.hype-first-dance-flash .hype-stat,
 .hype-stat-wrap.hype-maxed-flash .hype-bar,
 .hype-stat-wrap.hype-maxed-flash .hype-stat {
-  animation: hype-teach-flash 0.45s ease-out 3;
+  animation: hype-teach-flash 0.45s ease-out 1;
   transition: none;
 }
 
