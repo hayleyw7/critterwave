@@ -238,14 +238,15 @@
                 class="xp-bar"
                 id="xp-bar"
                 role="progressbar"
-                aria-label="Experience toward next level"
+                aria-label="Experience"
                 aria-valuemin="0"
                 aria-valuemax="3"
                 aria-valuenow="0"
+                aria-valuetext="0 of 3 waves cleared toward level 2"
               >
                 <div class="xp-fill" id="xp-fill"></div>
               </div>
-              <span class="xp-numbers" id="xp-text">10%</span>
+              <span class="xp-numbers" id="xp-text">LV 2</span>
             </div>
           </div>
         </div>

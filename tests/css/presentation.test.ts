@@ -20,6 +20,13 @@ describe("css/presentation.css — teach flashes", () => {
     expect(styles).not.toContain("@keyframes hype-teach-text-pulse");
   });
 
+  it("limits lethal HP pulses to two and leaves the static warning outline", () => {
+    expect(styles).toContain("animation: hp-flash 0.6s ease-in-out 2;");
+    expect(styles).toContain("animation: hp-warning-outline 0.6s ease-in-out 2;");
+    expect(styles).not.toMatch(/animation:\s*hp-flash[^;]*infinite/);
+    expect(styles).toMatch(/\.hp-bar\.hp-low \{[\s\S]*?outline: 2px solid var\(--hp-danger-outline\);/);
+  });
+
   it("defines hp teach pulse on the bar track (not the fill)", () => {
     expect(styles).toContain(".hp-bar.hp-first-heal-flash");
     expect(styles).toContain(".hp-bar.hp-first-attack-flash");

@@ -295,3 +295,98 @@ test('after exhausting spare foes, Run locks and the remaining three distinct op
   await expect(page.locator('#game-over-tag')).toHaveText('YOU WIN!');
   await expect(page.locator('#stat-wins')).toHaveText('1');
 });
+
+test("XP shows the next level through the fill beat and MAX on waves 28–30", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await startFreshRun(page);
+  const label = page.locator("#xp-text");
+  const xp = page.getByRole("progressbar", { name: "Experience", exact: true });
+  await expect(label).toHaveText("LV 2");
+  await expect(xp).toHaveAttribute("aria-valuetext", "0 of 3 waves cleared toward level 2");
+  const setWave = (wave: number) => page.evaluate(async wave => {
+    const { gameState } = await import(new URL("/js/game/state.js", location.href).href);
+    const { render } = await import(new URL("/js/game/presentation.js", location.href).href);
+    const { playerStatsForWave } = await import(new URL("/js/lib/game-logic.js", location.href).href);
+    gameState.wave = wave;
+    const stats = playerStatsForWave(wave);
+    Object.assign(gameState.player, { hp: stats.maxHp, maxHp: stats.maxHp, attack: stats.attack });
+    gameState.suppressTeachFlashesThisRender = true;
+    render();
+  }, wave);
+  for (const [wave, next, value] of [[3, "LV 2", 2], [4, "LV 3", 0], [8, "LV 4", 1], [25, "LV 10", 0], [27, "LV 10", 2]] as const) {
+    await setWave(wave);
+    await expect(label).toHaveText(next);
+    await expect(xp).toHaveAttribute("aria-valuenow", String(value));
+  }
+  await page.evaluate(async () => {
+    const { playXpBarFullBeat } = await import(new URL("/js/game/animations.js", location.href).href);
+    await playXpBarFullBeat();
+  });
+  await expect(label).toHaveText("LV 10");
+  await expect(xp).toHaveAttribute("aria-valuenow", "3");
+  await expect(xp).toHaveAttribute("aria-valuetext", "3 of 3 waves cleared toward level 10");
+  for (const wave of [28, 29, 30]) {
+    await setWave(wave);
+    await expect(label).toHaveText("MAX");
+    await expect(xp).toHaveAttribute("aria-valuenow", "3");
+    await expect(xp).toHaveAttribute("aria-valuetext", "Maximum level 10 reached");
+    expect(await page.locator("#xp-fill").evaluate(el => el.style.width)).toBe("100%");
+  }
+});
+
+for (const theme of ["light", "dark"] as const) {
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`each lethal HP warning pulses twice, stays outlined, and rearms after safety (${theme}, ${motion})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: motion });
+      await startFreshRun(page);
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.locator(`input[name="game-theme"][value="${theme}"]`).check();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("html")).not.toHaveClass(/color-mode-changing/);
+      const hero = page.getByRole("progressbar", { name: "Hero health" });
+      const foe = page.getByRole("progressbar", { name: "Foe health" });
+      const setHp = (player: number, enemy: number) => page.evaluate(async ({ player, enemy }) => {
+        const { gameState } = await import(new URL("/js/game/state.js", location.href).href);
+        const { render } = await import(new URL("/js/game/presentation.js", location.href).href);
+        gameState.player.hp = player;
+        gameState.player.attack = 5;
+        gameState.foe!.hp = enemy;
+        gameState.foe!.attack = 3;
+        gameState.suppressTeachFlashesThisRender = true;
+        render();
+      }, { player, enemy });
+      const pulses = (side: "hero" | "foe") => (side === "hero" ? hero : foe).evaluate(el =>
+        el.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation && ["hp-flash", "hp-warning-outline"].includes(a.animationName)).map(a => ({ name: (a as CSSAnimation).animationName, iterations: a.effect!.getTiming().iterations, duration: a.effect!.getTiming().duration })).sort((a, b) => a.name.localeCompare(b.name))
+      );
+      const expected = motion === "reduce" ? [] : [
+        { name: "hp-flash", iterations: 2, duration: 600 },
+        { name: "hp-warning-outline", iterations: 2, duration: 600 },
+      ];
+      const waitUntilStill = async () => page.evaluate(async () => {
+        await Promise.all(document.getAnimations().filter(a => a instanceof CSSAnimation && ["hp-flash", "hp-warning-outline"].includes(a.animationName)).map(a => a.finished.catch(() => {})));
+      });
+      await setHp(2, 10);
+      await expect(hero).toHaveClass(/hp-low/);
+      await expect(hero).toHaveAttribute("aria-valuetext", /vulnerable to the next hit/);
+      await expect(foe).not.toHaveClass(/hp-low/);
+      expect(await pulses("hero")).toEqual(expected);
+      expect(await pulses("foe")).toEqual([]);
+      await waitUntilStill();
+      await expect(hero).toHaveCSS("outline-width", "2px");
+      await setHp(2, 2);
+      await expect(foe).toHaveClass(/hp-low/);
+      expect(await pulses("hero")).toEqual([]);
+      expect(await pulses("foe")).toEqual(expected);
+      await waitUntilStill();
+      await expect(foe).toHaveCSS("outline-width", "2px");
+      await setHp(20, 10);
+      await expect(hero).not.toHaveClass(/hp-low/);
+      await expect(foe).not.toHaveClass(/hp-low/);
+      await expect(hero).not.toHaveAttribute("aria-valuetext", /vulnerable/);
+      await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      await setHp(2, 2);
+      expect(await pulses("hero")).toEqual(expected);
+      expect(await pulses("foe")).toEqual(expected);
+    });
+  }
+}

@@ -973,18 +973,52 @@ html[data-theme="light"] .hype-stat-wrap.hype-maxed .hype-bar {
   );
 }
 
+/* Warn on entering lethal range, then retain the outline without blinking.
+   The class stays attached until health is safe, so rerenders do not replay it. */
+.hero-status .hp-bar.hp-low {
+  --hp-danger-outline: var(--hero-hype-text);
+}
+
+.enemy-status .hp-bar.hp-low {
+  --hp-danger-outline: var(--foe-hype-text);
+}
+
+.hp-bar.hp-low {
+  position: relative;
+  outline: 2px solid var(--hp-danger-outline);
+  outline-offset: 0;
+}
+
+.hp-bar.hp-low::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: hp-warning-outline 0.6s ease-in-out 2;
+}
+
 .hp-low .player-hp,
 .hp-low .foe-hp {
-  animation: hp-flash 0.6s ease-in-out infinite;
+  filter: brightness(1.25);
+  animation: hp-flash 0.6s ease-in-out 2;
 }
 
 @keyframes hp-flash {
   0%,
   100% {
-    filter: brightness(1);
+    filter: brightness(1.25);
   }
   50% {
-    filter: brightness(1.4);
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes hp-warning-outline {
+  0%, 100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 8px 2px var(--hp-danger-outline);
   }
 }
 

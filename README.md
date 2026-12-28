@@ -12,7 +12,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 
 - Turn-based combat in the browser · no install
 - Win **30 waves** against a random selection from **101** hand-picked alliterative foes (critters and fantasy creatures)
-- **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–3, level up at **4, 7, 10…**. HP, ATK, and healing reliability grow with you
+- **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–3, level up at **4, 7, 10…**. HP, ATK, and healing reliability grow with you. XP shows the next level, then a full MAX meter at level 10
 - Foe **LV** varies around yours · easier critters fight below your level, tougher ones above (same rules from wave 1)
 - Pick any roster emoji as your hero, name them, and choose a **card color** (randomly preselected on first setup) · the setup grid only shows **full rows** (the column count follows your window width)
 - **Light and dark themes** · Settings remembers Light, Dark, or Device. The browser and installed app also use the active theme
@@ -54,7 +54,7 @@ Hints teach the four actions during your first run (each dismisses after you use
 | **After a wasted heal** (or wave 12+ at full HP with 0 hype) | **Dance** outline + tooltip: *Dance may add HYPE · makes hits stronger, for you and/or the foe.* |
 | **Lethal HP** (foe’s hit would KO you) | **Run** outline + tooltip: *Run away · skip this foe permanently, heal a little, and lose all HYPE.* |
 
-Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing.
+Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing. Entering lethal HP range pulses twice, then the health bar retains a steady warning outline until safe.
 
 ## Footer
 

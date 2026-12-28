@@ -1,4 +1,3 @@
-import { xpProgressForWave } from "../lib/game-logic.js";
 import {
   DANCE_ANIM_MS,
   DEATH_BEAT_MS,
@@ -12,7 +11,7 @@ import {
 import { sfxDeath, sfxEntrance, sfxFlee, sfxFoeDefeated, sfxHeal, sfxLevelUp } from "./audio.js";
 import { el } from "./dom.js";
 import { gameState } from "./state.js";
-import { setHpBar } from "./ui-bars.js";
+import { renderXpMeter } from "./ui-bars.js";
 
 export function pause(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -212,18 +211,6 @@ export function playLevelUpNotice(level: number): Promise<void> {
 }
 
 export function playXpBarFullBeat(): Promise<void> {
-  if (gameState.debugInstantTransitions) {
-    const { max } = xpProgressForWave(gameState.wave);
-    setHpBar(el.xpFill, max, max);
-    el.xpText.textContent = "100%";
-    el.xpBar.setAttribute("aria-valuenow", String(max));
-    el.xpBar.setAttribute("aria-valuemax", String(max));
-    return Promise.resolve();
-  }
-  const { max } = xpProgressForWave(gameState.wave);
-  setHpBar(el.xpFill, max, max);
-  el.xpText.textContent = "100%";
-  el.xpBar.setAttribute("aria-valuenow", String(max));
-  el.xpBar.setAttribute("aria-valuemax", String(max));
-  return pause(XP_FILL_BEAT_MS);
+  renderXpMeter(gameState.wave, gameState.phase, true);
+  return gameState.debugInstantTransitions ? Promise.resolve() : pause(XP_FILL_BEAT_MS);
 }
