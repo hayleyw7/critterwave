@@ -252,12 +252,12 @@ html[data-theme="light"] {
   --meta-btn-bg: var(--cmd-bg);
   --meta-btn-border: var(--cmd-border);
   --meta-btn-hover-bg: var(--cmd-hover);
-  /* Match the light HYPE/HP instructional accent, without reusing it for
-     ordinary keyboard focus or changing the dark theme. */
+  /* Keep the gold tutorial popup distinct from the light-theme instructional
+     button highlight. The popup remains readable; the button has its own accent. */
   --teach-popup-text: color-mix(in srgb, var(--highlight) 25%, var(--text));
-  --teach-popup-border: var(--hype-maxed-text);
+  --teach-popup-border: var(--color-yellow-300);
   --teach-popup-bg: color-mix(in srgb, var(--highlight) 36%, var(--cmd-bg));
-  --teach-popup-shadow: 0 4px 16px rgba(90, 61, 138, 0.18), 0 0 12px rgba(176, 107, 255, 0.35);
+  --teach-popup-shadow: 0 4px 16px rgba(90, 61, 138, 0.18), 0 0 12px rgba(253, 224, 71, 0.35);
   --hint-flash-border: var(--hype-maxed-text);
   --hint-flash-bg: color-mix(in srgb, var(--hype-maxed-text) 16%, var(--cmd-bg));
   --hint-flash-glow: rgba(176, 107, 255, 0.22);

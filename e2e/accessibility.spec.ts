@@ -244,7 +244,7 @@ test("full HYPE has a readable violet light-mode glow and identical static reduc
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`tutorial popup text and outline have strong theme contrast (${theme})`, async ({ page }) => {
+  test(`tutorial popup text and highlighted action have strong theme contrast (${theme})`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await startFreshRun(page, { name: "Moonberry" });
     await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -275,14 +275,16 @@ for (const theme of ["light", "dark"] as const) {
       const fg = luminance(style.color);
       const bg = luminance(style.backgroundColor);
       const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      const border = luminance(style.borderColor);
-      const commandBg = luminance(getComputedStyle(document.getElementById("cmd-run")!).backgroundColor);
-      return { ratio: ratio(fg,bg), border: style.borderColor, borderRatio: ratio(border,bg), commandRatio: ratio(border,commandBg) };
+      const commandStyle = getComputedStyle(document.getElementById("cmd-run")!);
+      const commandBorder = luminance(commandStyle.borderColor);
+      const commandBg = luminance(commandStyle.backgroundColor);
+      return { ratio: ratio(fg,bg), popupBorder: style.borderColor, commandBorder: commandStyle.borderColor, commandRatio: ratio(commandBorder,commandBg) };
     });
     expect(reading.ratio).toBeGreaterThanOrEqual(6);
-    expect(reading.borderRatio).toBeGreaterThanOrEqual(3);
     expect(reading.commandRatio).toBeGreaterThanOrEqual(3);
-    expect(reading.border).toBe(theme === "light" ? "rgb(99, 38, 169)" : "rgb(253, 224, 71)");
+    expect(reading.popupBorder).toBe("rgb(253, 224, 71)");
+    expect(reading.commandBorder).toBe(theme === "light" ? "rgb(99, 38, 169)" : "rgb(253, 224, 71)");
+    await expect(page.locator("#cmd-run")).toHaveAttribute("aria-describedby", "cmd-run-teach");
   });
 }
 
