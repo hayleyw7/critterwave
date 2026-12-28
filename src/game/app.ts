@@ -21,7 +21,7 @@ import { el } from "./dom.js";
 import { activateModal, deactivateModal, trapModalTab } from "./modal-focus.js";
 import { persist, persistStatsOnly, persistSetupDraft, loadSave, loadSnapshot, applySnapshot, setConfirmActions, bindConfirmDialog, bindPageExitPersist, restorePendingConfirmIfNeeded, withSaveMeta, presentConfirm } from "./persistence.js";
 import { clearLegacyCampaignBackup, migrateLegacyStorageKey, writeSaveJson } from "./save-io.js";
-import { resolveHeroColorTheme, resolveSavedHeroName, getHeroLabelForEmoji, readHeroNameFromSetup } from "./hero-setup.js";
+import { resolveHeroColorTheme, resolveSetupHeroColorTheme, resolveSavedHeroName, getHeroLabelForEmoji, readHeroNameFromSetup } from "./hero-setup.js";
 import { initColorMode, setThemePreference, renderRecords } from "./theme.js";
 import {
   initAudioFromSave,
@@ -495,7 +495,7 @@ export function showSetup(): void {
   buildHeroPicker();
   bindHeroPickerViewportListener();
   el.heroNameInput.value = save.heroName ?? "";
-  gameState.pendingHeroColorTheme = resolveHeroColorTheme(save);
+  gameState.pendingHeroColorTheme = resolveSetupHeroColorTheme(save);
   buildHeroColorSwatches(persistSetupDraft);
   applyHeroColorTheme(gameState.pendingHeroColorTheme);
   updateSetupStartButton();

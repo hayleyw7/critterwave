@@ -1,5 +1,6 @@
 import {
   tryCelebrateFirstFoeHype,
+  tryCelebrateFirstMaxHype,
   tryCelebrateFirstPlayerHype,
   hypeMaxPresentation,
 } from "../lib/combat-hints.js";
@@ -44,10 +45,14 @@ export function syncHypeMaxPresentation(
   const pres = hypeMaxPresentation(previous, level);
   wrap.classList.toggle("hype-maxed", pres.atMax);
   if (pres.flashReachedMax && !gameState.suppressTeachFlashesThisRender) {
-    wrap.classList.remove("hype-maxed-flash");
-    void wrap.offsetWidth;
-    wrap.classList.add("hype-maxed-flash");
-    window.setTimeout(() => wrap.classList.remove("hype-maxed-flash"), HYPE_METER_FLASH_MS);
+    const firstMax = tryCelebrateFirstMaxHype(gameState.combatHints, side, level);
+    gameState.combatHints = firstMax.flags;
+    if (firstMax.flashFirstMaxHype) {
+      wrap.classList.remove("hype-maxed-flash");
+      void wrap.offsetWidth;
+      wrap.classList.add("hype-maxed-flash");
+      window.setTimeout(() => wrap.classList.remove("hype-maxed-flash"), HYPE_METER_FLASH_MS);
+    }
   }
   const clamped = clampHype(level);
   if (side === "player") {

@@ -26,6 +26,9 @@ export type CombatHintsState = {
   celebratedFirstPlayerHype: boolean;
   /** Foe HYPE bar celebration when foe HYPE first reaches 1 this run. */
   celebratedFirstFoeHype: boolean;
+  /** Each side celebrates reaching maximum HYPE once per run. */
+  celebratedFirstPlayerMaxHype: boolean;
+  celebratedFirstFoeMaxHype: boolean;
   /** Player HP bar celebration on first damage taken this run. */
   celebratedFirstPlayerDamage: boolean;
   /** HP bar celebration on first wave victory top-up (first mob kill). */
@@ -71,6 +74,8 @@ export type LegacyCombatHintsState = {
   celebratedFirstHype?: boolean;
   celebratedFirstPlayerHype?: boolean;
   celebratedFirstFoeHype?: boolean;
+  celebratedFirstPlayerMaxHype?: boolean;
+  celebratedFirstFoeMaxHype?: boolean;
   celebratedFirstPlayerDamage?: boolean;
   celebratedFirstWaveVictoryHeal?: boolean;
   dismissedHealHint?: boolean;
@@ -100,6 +105,8 @@ export function createCombatHintsState(
       legacy.hasUsedDance ??
       false,
     celebratedFirstFoeHype: legacy.celebratedFirstFoeHype ?? false,
+    celebratedFirstPlayerMaxHype: legacy.celebratedFirstPlayerMaxHype ?? false,
+    celebratedFirstFoeMaxHype: legacy.celebratedFirstFoeMaxHype ?? false,
     celebratedFirstPlayerDamage: legacy.celebratedFirstPlayerDamage ?? false,
     celebratedFirstWaveVictoryHeal: legacy.celebratedFirstWaveVictoryHeal ?? false,
     dismissedHealHint: legacy.dismissedHealHint ?? legacy.hasUsedHeal ?? false,
@@ -134,6 +141,8 @@ export function combatHintsAfterMidRunRestore(
     celebratedFirstPlayerHype:
       flags.celebratedFirstPlayerHype || playerHype >= 1,
     celebratedFirstFoeHype: flags.celebratedFirstFoeHype || foeHype >= 1,
+    celebratedFirstPlayerMaxHype: flags.celebratedFirstPlayerMaxHype || playerHype >= HYPE_MAX,
+    celebratedFirstFoeMaxHype: flags.celebratedFirstFoeMaxHype || foeHype >= HYPE_MAX,
   };
 }
 
@@ -376,6 +385,22 @@ export function hypeMaxPresentation(
   return {
     atMax,
     flashReachedMax: atMax && previous < hypeMax,
+  };
+}
+
+/** Celebrate the first full HYPE meter on each side in the current run. */
+export function tryCelebrateFirstMaxHype(
+  flags: CombatHintsState,
+  side: "player" | "foe",
+  hypeLevel: number
+): { flags: CombatHintsState; flashFirstMaxHype: boolean } {
+  const key = side === "player" ? "celebratedFirstPlayerMaxHype" : "celebratedFirstFoeMaxHype";
+  if (flags[key] || hypeLevel < HYPE_MAX) {
+    return { flags, flashFirstMaxHype: false };
+  }
+  return {
+    flags: { ...flags, [key]: true },
+    flashFirstMaxHype: true,
   };
 }
 

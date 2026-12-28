@@ -56,6 +56,12 @@ html[data-theme="light"] .confirm-overlay.confirm-danger .confirm-panel {
   letter-spacing: 0.03em;
 }
 
+@media (max-width: 600px), (pointer: coarse) {
+  .confirm-overlay.confirm-danger .confirm-message {
+    white-space: pre-line;
+  }
+}
+
 .confirm-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

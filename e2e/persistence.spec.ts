@@ -293,3 +293,33 @@ test.describe("persistence — storage key migration", () => {
     expect(keys.legacy).toBeNull();
   });
 });
+
+
+for (const width of [320, 390]) {
+  test(`Clear Data warning is on its own line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await startFreshRun(page);
+    await clickFooterMenuButton(page, "Clear Data");
+    const message = page.locator("#confirm-message");
+    await expect(message).toBeVisible();
+    await expect(message).toHaveCSS("white-space", "pre-line");
+    const bounds = await message.evaluate(el => {
+      const text = el.firstChild!;
+      const split = text.textContent!.indexOf("\n");
+      const first = document.createRange();
+      first.setStart(text, 0);
+      first.setEnd(text, split);
+      const warning = document.createRange();
+      warning.setStart(text, split + 1);
+      warning.setEnd(text, text.textContent!.length);
+      const lines = [...warning.getClientRects()].filter(rect => rect.width > 0);
+      return { priorBottom: first.getBoundingClientRect().bottom, lines: lines.length,
+        warningTop: warning.getBoundingClientRect().top, text: warning.toString() };
+    });
+    expect(bounds.text).toBe("This can't be undone.");
+    expect(bounds.lines).toBe(1);
+    expect(bounds.warningTop).toBeGreaterThanOrEqual(bounds.priorBottom - 1);
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page.getByRole("button", { name: "Close settings", exact: true }).click();
+  });
+}

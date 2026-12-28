@@ -218,16 +218,29 @@ export function xpPercentForWave(wave: number): number {
 
 export type XpDisplayPhase = "combat" | "gameover" | "victory";
 
-/** XP bar values for UI — full bar on the campaign victory screen. */
+/** XP bar values for UI — full once the maximum level is reached. */
 export function xpProgressForDisplay(
   wave: number,
   phase: XpDisplayPhase
 ): { current: number; max: number } {
   const progress = xpProgressForWave(wave);
-  if (phase === "victory") {
+  if (phase === "victory" || playerLevelForWave(wave) === LEVEL_COUNT) {
     return { current: progress.max, max: progress.max };
   }
   return progress;
+}
+
+/** The next attainable level, or MAX once the campaign level cap is reached. */
+export function xpTargetLabelForWave(wave: number): string {
+  const level = playerLevelForWave(wave);
+  return level >= LEVEL_COUNT ? "MAX" : `LV ${level + 1}`;
+}
+
+export function xpValueTextForWave(wave: number, current: number, max: number): string {
+  const level = playerLevelForWave(wave);
+  return level >= LEVEL_COUNT
+    ? `Maximum level ${LEVEL_COUNT} reached`
+    : `${current} of ${max} waves cleared toward level ${level + 1}`;
 }
 
 export function xpPercentForDisplay(wave: number, phase: XpDisplayPhase): number {

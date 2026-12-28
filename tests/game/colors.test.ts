@@ -9,6 +9,7 @@ import {
   foeColorConflictsWithHero as colorsFoeConflict,
 } from "../../src/game/colors.js";
 import { gameState } from "../../src/game/state.js";
+import { resolveSetupHeroColorTheme } from "../../src/game/hero-setup.js";
 
 describe("colors — foe color themes", () => {
   beforeEach(() => {
@@ -41,5 +42,22 @@ describe("colors — foe color themes", () => {
     gameState.lastFoeColorTheme = "amber";
     expect(getAvailableFoeColorThemes(false)).toContain("amber");
     expect(getAvailableFoeColorThemes(true)).not.toContain("amber");
+  });
+});
+
+
+describe("colors — initial player color", () => {
+  const fresh = { bestWave: 0, wins: 0, runsPlayed: 0 };
+
+  it("can select every available color for a new player", () => {
+    for (const [index, color] of COLOR_THEME_IDS.entries()) {
+      expect(resolveSetupHeroColorTheme(fresh, () => (index + 0.5) / COLOR_THEME_IDS.length)).toBe(color);
+    }
+  });
+
+  it("keeps saved choices and a stable default for older players without a color", () => {
+    expect(resolveSetupHeroColorTheme({ ...fresh, heroColorTheme: "rose" }, () => 0.99)).toBe("rose");
+    expect(resolveSetupHeroColorTheme({ ...fresh, playerEmoji: "🐱" }, () => 0.99)).toBe("green");
+    expect(resolveSetupHeroColorTheme({ ...fresh, runsPlayed: 1 }, () => 0.99)).toBe("green");
   });
 });

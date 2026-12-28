@@ -122,14 +122,37 @@ html[data-theme="light"] .game-over:not(.game-victory) .game-over-panel {
   font-family: var(--font-ui);
   color: var(--end-log-summary-text);
   text-align: center;
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6em;
+  min-block-size: 1.16em;
 }
 
-.game-over-log summary::marker {
-  content: "▸  ";
+.game-over-log summary::-webkit-details-marker {
+  display: none;
 }
 
+.game-over-log summary::marker,
 .game-over-log[open] summary::marker {
-  content: "▾  ";
+  content: "";
+}
+
+.game-over-log summary::before {
+  content: "";
+  display: inline-block;
+  width: 0.39em;
+  height: 0.39em;
+  flex: 0 0 auto;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(calc(0.025em + 1px));
+}
+
+.game-over-log[open] summary::before {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateY(0.025em);
 }
 
 .game-over-log:not([open]) .game-over-log-scroll {

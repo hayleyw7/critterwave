@@ -51,6 +51,8 @@ import {
   xpProgressForWave,
   xpPercentForDisplay,
   xpPercentForWave,
+  xpTargetLabelForWave,
+  xpValueTextForWave,
   randomDamage,
   randomHeal,
   restoreFoeOrder,
@@ -219,7 +221,30 @@ describe("level progression", () => {
   it("shows a full xp bar on the campaign victory screen", () => {
     expect(xpPercentForDisplay(30, "victory")).toBe(100);
     expect(xpProgressForDisplay(30, "victory")).toEqual({ current: 3, max: 3 });
-    expect(xpPercentForDisplay(30, "combat")).toBe(67);
+    expect(xpPercentForDisplay(30, "combat")).toBe(100);
+  });
+
+  it.each(Array.from({ length: LEVEL_COUNT }, (_, i) => i + 1))(
+    "shows the next-level target or MAX for all three waves at level %i",
+    level => {
+      for (let offset = 0; offset < WAVES_PER_LEVEL; offset++) {
+        const wave = (level - 1) * WAVES_PER_LEVEL + offset + 1;
+        const maxed = level === LEVEL_COUNT;
+        expect(xpTargetLabelForWave(wave)).toBe(maxed ? "MAX" : `LV ${level + 1}`);
+        const progress = xpProgressForDisplay(wave, "combat");
+        expect(progress).toEqual({ current: maxed ? WAVES_PER_LEVEL : offset, max: WAVES_PER_LEVEL });
+        expect(xpValueTextForWave(wave, progress.current, progress.max)).toBe(
+          maxed ? "Maximum level 10 reached" : `${offset} of 3 waves cleared toward level ${level + 1}`
+        );
+      }
+    }
+  );
+
+  it("keeps the level target at the full-bar transition", () => {
+    expect(xpTargetLabelForWave(27)).toBe("LV 10");
+    expect(xpValueTextForWave(27, 3, 3)).toBe("3 of 3 waves cleared toward level 10");
+    expect(xpTargetLabelForWave(28)).toBe("MAX");
+    expect(xpProgressForDisplay(28, "gameover")).toEqual({ current: 3, max: 3 });
   });
 
   it("flags level-band finales before the campaign ends", () => {

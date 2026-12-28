@@ -1,7 +1,5 @@
 import {
   playerLevelForWave,
-  xpProgressForDisplay,
-  xpPercentForDisplay,
 } from "../lib/game-logic.js";
 import { stopVictoryCelebration } from "../ui/victory-celebration.js";
 import { renderGameOverBattleLog } from "./battle-log.js";
@@ -13,10 +11,19 @@ import { gameState } from "./state.js";
 import { canFleeCurrentWave, getCampaignLength, getEffectiveAttack, getEffectiveFoeAttack } from "./stats.js";
 import { syncCombatHintClasses } from "./teach-popups.js";
 import { renderRecords } from "./theme.js";
-import { setHpBar } from "./ui-bars.js";
+import { renderXpMeter, setHpBar } from "./ui-bars.js";
 
 export function canBeDefeatedByNextHit(hp: number, incomingAttack: number): boolean {
   return hp > 0 && incomingAttack >= hp;
+}
+
+function syncHealthWarning(bar: Element | null, hp: number, maxHp: number, incomingAttack: number): void {
+  if (!bar) return;
+  const lethal = canBeDefeatedByNextHit(hp, incomingAttack);
+  bar.classList.toggle("hp-low", lethal);
+  bar.setAttribute("aria-valuenow", String(hp));
+  bar.setAttribute("aria-valuemax", String(maxHp));
+  bar.setAttribute("aria-valuetext", `${hp} of ${maxHp} HP${lethal ? ", vulnerable to the next hit" : ""}`);
 }
 
 export function renderHeroSprite(): void {
@@ -32,11 +39,7 @@ export function render(): void {
   el.waveBanner.textContent = `Wave ${Math.min(gameState.wave, getCampaignLength())} / ${getCampaignLength()}`;
   const inEndScreen = gameState.phase === "gameover" || gameState.phase === "victory";
   el.turnLabel.textContent = inEndScreen ? "-" : String(gameState.turn);
-  const xp = xpProgressForDisplay(gameState.wave, gameState.phase);
-  setHpBar(el.xpFill, xp.current, xp.max);
-  el.xpText.textContent = `${xpPercentForDisplay(gameState.wave, gameState.phase)}%`;
-  el.xpBar.setAttribute("aria-valuenow", String(xp.current));
-  el.xpBar.setAttribute("aria-valuemax", String(xp.max));
+  renderXpMeter(gameState.wave, gameState.phase);
 
   setHpBar(el.playerHpFill, gameState.player.hp, gameState.player.maxHp);
   el.playerHpText.textContent = `${gameState.player.hp}/${gameState.player.maxHp}`;
@@ -53,10 +56,7 @@ export function render(): void {
   );
 
   const playerHpBar = el.playerPanel.querySelector(".hp-bar");
-  playerHpBar?.classList.toggle(
-    "hp-low",
-    canBeDefeatedByNextHit(gameState.player.hp, getEffectiveFoeAttack())
-  );
+  syncHealthWarning(playerHpBar, gameState.player.hp, gameState.player.maxHp, getEffectiveFoeAttack());
 
   if (gameState.foe && !gameState.suppressFoePanelRender) {
     applyFoeColorTheme(gameState.foeColorTheme);
@@ -77,10 +77,7 @@ export function render(): void {
     setHpBar(el.foeHpFill, gameState.foe.hp, gameState.foe.maxHp);
     el.foeHpText.textContent = `${gameState.foe.hp}/${gameState.foe.maxHp}`;
     const foeHpBar = el.foePanel.querySelector(".hp-bar");
-    foeHpBar?.classList.toggle(
-      "hp-low",
-      canBeDefeatedByNextHit(gameState.foe.hp, getEffectiveAttack())
-    );
+    syncHealthWarning(foeHpBar, gameState.foe.hp, gameState.foe.maxHp, getEffectiveAttack());
   } else {
     el.foeStatus.classList.remove("hype-full");
   }

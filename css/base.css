@@ -118,7 +118,7 @@ body {
 }
 
 *::-webkit-scrollbar-thumb:active {
-  background: var(--panel-light);
+  background: var(--scrollbar-thumb-hover);
 }
 
 *::-webkit-scrollbar-corner {
