@@ -116,6 +116,9 @@ test('short desktop windows retain normal section sizes and scroll the page to r
       pageScroll:document.documentElement.scrollHeight-innerHeight,
     };
   });
+  await expect(page.locator("#game-shell-scrollbar")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveCSS("scrollbar-width", "auto");
+  await expect(page.locator("html")).toHaveCSS("scrollbar-color", "auto");
   for (const width of [749, 830, 1280]) {
     await page.setViewportSize({width,height:900});
     const base=await dimensions();
@@ -187,11 +190,11 @@ test("Help and Settings use the same touch target when their panels overflow", a
 });
 
 
-test("a short itch-style embed scrolls to the footer even with frame scrollbars disabled", async ({ page, baseURL }) => {
-  await page.setViewportSize({ width: 830, height: 440 });
+test("a short itch-style embed uses native document scrolling without shrinking the game", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 830, height: 900 });
   await page.route("**/scroll-test.html", route => route.fulfill({
     contentType: "text/html",
-    body: '<html><body style="margin:0"><iframe scrolling="no" style="display:block;border:0;width:100vw;height:100vh" src="/"></iframe></body></html>',
+    body: '<html><body style="margin:0"><iframe scrolling="auto" style="display:block;border:0;width:100vw;height:100vh" src="/"></iframe></body></html>',
   }));
   await page.goto(baseURL + "/scroll-test.html");
   const frame = page.frameLocator("iframe");
@@ -200,12 +203,22 @@ test("a short itch-style embed scrolls to the footer even with frame scrollbars 
   await frame.getByLabel("Name").fill("Test Critter");
   await frame.getByRole("button", { name: "Fight!" }).click();
   const shell = frame.locator(".game-shell");
-  await expect.poll(() => shell.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
-  const track = frame.getByRole("scrollbar", { name: "Game scroll position" });
-  await expect(track).toBeVisible();
-  const bounds = (await track.boundingBox())!;
-  await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height - 2);
-  await expect.poll(() => shell.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(2);
+  const html = frame.locator("html");
+  const dimensions = () => shell.evaluate(el => ({
+    width: el.getBoundingClientRect().width,
+    heights: [".title-bar", ".hud", ".battle-stage", ".action-panel", ".records-bar"].map(s => el.querySelector(s)!.getBoundingClientRect().height),
+  }));
+  const base = await dimensions();
+  await page.setViewportSize({ width: 830, height: 440 });
+  await expect(frame.getByRole("scrollbar", { name: "Game scroll position" })).toHaveCount(0);
+  await expect(shell).toHaveCSS("overflow-y", "visible");
+  await expect(html).toHaveCSS("scrollbar-width", "auto");
+  await expect(html).toHaveCSS("scrollbar-color", "auto");
+  expect((await dimensions()).heights).toEqual(base.heights);
+  await expect.poll(() => html.evaluate(el => el.scrollHeight - el.clientHeight)).toBeGreaterThan(0);
+  await expect.poll(() => shell.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await html.evaluate(el => el.ownerDocument.defaultView!.scrollTo(0, el.scrollHeight));
   await expect(frame.getByRole("button", { name: "New Run" })).toBeInViewport();
   await expect(frame.getByRole("button", { name: "Run", exact: true })).toBeInViewport();
+  await expect.poll(() => html.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
 });
