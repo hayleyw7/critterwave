@@ -525,11 +525,12 @@ html[data-theme="light"] .hp-fill::after {
 @container combat-stats (max-width: 150px) {
   .stat-group,
   .stat-left {
-    gap: var(--space-1);
+    gap: min(var(--space-1), 1.5cqi);
   }
 
   .stat-mini {
     font-size: min(0.9rem, calc((100cqi - 0.45rem) / 8.1));
+    letter-spacing: 0;
   }
 }
 

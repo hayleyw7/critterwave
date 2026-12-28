@@ -62,6 +62,9 @@
 }
 
 .victory-emoji {
+  --victory-emoji-min-size: 1.35rem;
+  --victory-emoji-size-range: 1.65rem;
+  font-size: calc(var(--victory-emoji-min-size) + var(--victory-emoji-size-range) * var(--victory-emoji-scale, 0.5));
   position: absolute;
   left: 0;
   top: 0;
@@ -72,8 +75,16 @@
   user-select: none;
 }
 
+@media (min-width: 768px) {
+  .victory-emoji {
+    --victory-emoji-min-size: 3.2rem;
+    --victory-emoji-size-range: 2.6rem;
+  }
+}
+
 .victory-emoji-static {
   transform: none;
+  will-change: auto;
   opacity: 0.85;
 }
 

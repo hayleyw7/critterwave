@@ -5,6 +5,7 @@ import { attackTeachText } from "../lib/combat-hints.js";
 import { HERO_PICKER_ORDER, heroPickerEmojisForViewport, isMobileHeroPickerViewport, measureHeroPickerColumnCount, resolveHeroPickerEmoji, trimHeroPickerEmojisToFullRows, estimateHeroPickerColumnCount } from "../lib/hero-groups.js";
 import { isDebugHost } from "../lib/save-validation.js";
 import { startVictoryCelebration, stopVictoryCelebration } from "../ui/victory-celebration.js";
+import { defeatedVictoryEmojis } from "../lib/victory-defeated.js";
 import { bindHelpDialog, restoreHelpDialog, bindSettingsDialog, closeSettings, openSettings } from "./app-help.js";
 import {
   clearLog,
@@ -15,7 +16,7 @@ import {
 import { resetGame, endGame, winCampaign, renderGameOverSummary, onAttack, onHeal, onDance, onRun, canUseCombatActions, applyCombatGateState, combatGateState } from "./combat.js";
 import { applyHeroColorTheme } from "./colors.js";
 import { CAMPAIGN_WAVES, SKIP_EXIT_FLUSH_KEY } from "./constants.js";
-import { FOES, HEROES } from "./data.js";
+import { HEROES } from "./data.js";
 import { el } from "./dom.js";
 import { activateModal, deactivateModal, trapModalTab } from "./modal-focus.js";
 import { persist, persistStatsOnly, persistSetupDraft, loadSave, loadSnapshot, applySnapshot, setConfirmActions, bindConfirmDialog, bindPageExitPersist, restorePendingConfirmIfNeeded, withSaveMeta, presentConfirm } from "./persistence.js";
@@ -726,7 +727,7 @@ export async function beginGame(): Promise<void> {
       }
       startVictoryCelebration(
         el.victoryEmojiLayer,
-        FOES.map((f) => f.emoji),
+        defeatedVictoryEmojis(gameState.foeOrder, gameState.foeQueue, gameState.deferredFoeIds, gameState.foe),
         gameState.player.emoji
       );
       el.gameOverSummary.textContent = `All ${CAMPAIGN_WAVES} waves cleared. Critterwave legend.`;

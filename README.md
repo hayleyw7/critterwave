@@ -21,6 +21,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - Taking damage drops **1 HYPE** (yours or theirs when they get hit)
 - **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 30 waves still fully top you up
 - A fresh shuffled roster each run; defeated or skipped foes never return during that run
+- The victory celebration features only the critters defeated in that run, once each, with larger sprites on desktop
 - **Records persist** in this browser (wins and completed runs)
 - Procedural **music and sound effects** with separate High / Low / Off controls
 - **Motion** controls under Settings → Display: On, Off, or Device

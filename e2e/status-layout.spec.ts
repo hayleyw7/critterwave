@@ -22,6 +22,9 @@ async function expectAlignedStats(page: Page, width: number) {
       nameY: rect('.name-plate').top,
       height: panel.getBoundingClientRect().height,
       textSize: parseFloat(getComputedStyle(panel.querySelector('.stat-mini')!).fontSize),
+      groupWidth: group.clientWidth,
+      scrollWidth: group.scrollWidth,
+      hypeRightGap: bounds.right - hypeLabel.right,
       groupFits: group.scrollWidth <= group.clientWidth + 1,
       singleRow: lv.right <= atk.left + 1 && Math.abs(lv.top - atk.top) <= 1 && left.right <= hype.left + 1 && Math.abs(left.bottom - hype.bottom) <= 1,
       fullyVisible: lv.left >= bounds.left - 1 && hypeLabel.right <= bounds.right + 1 && hypeBar.right <= bounds.right + 1 && hypeBar.width > 0,
@@ -30,7 +33,7 @@ async function expectAlignedStats(page: Page, width: number) {
   expect(cards).toHaveLength(2);
   for (const card of cards) {
     expect(card.singleRow, `LV, ATK, HYPE share one row at ${width}px`).toBeTruthy();
-    expect(card.groupFits && card.fullyVisible, `visible without clipping at ${width}px`).toBeTruthy();
+    expect(card.groupFits && card.fullyVisible, `visible without clipping at ${width}px: ${JSON.stringify(card)}`).toBeTruthy();
     expect(card.textSize, `readable at ${width}px`).toBeGreaterThanOrEqual(12);
     if (width >= 390) expect(card.textSize, `normal stat text size at ${width}px`).toBeCloseTo(16.2, 1);
   }
