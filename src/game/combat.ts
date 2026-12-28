@@ -4,9 +4,9 @@ import { beginAwaitingFoeResponse, blockCombatForScreenEnd, canUseCombatActions 
 import { createCombatHintsState, deferDanceHintAfterRun, maybeArmDanceHintForWave, onNextFoeForHints, onVictoryForHints, recordAttackForHints, recordDanceForHints, recordHealForHints, recordPlayerDamageForHints, tryCelebrateFirstWaveVictoryHeal, recordRunForHints } from "../lib/combat-hints.js";
 import { DEFEAT_VERBS, applyPlayerHealRoll, healHpAfterWaveVictory, hypeHeadroom, isLevelBandFinale, advanceFoeQueueAfterFlee, advanceFoeQueueAfterVictory, buildInitialFoeQueue, nextDefeatVerb as advanceDefeatVerb, playerLevelForWave, randomDamage } from "../lib/game-logic.js";
 import { startVictoryCelebration, stopVictoryCelebration } from "../ui/victory-celebration.js";
+import { defeatedVictoryEmojis } from "../lib/victory-defeated.js";
 import { sfxFoeDance, sfxGameOver, sfxHeroDance, sfxHit, sfxHypeGain, sfxVictoryFanfare, syncBgmForPhase } from "./audio.js";
 import { CAMPAIGN_WAVES, STORAGE_KEY } from "./constants.js";
-import { FOES } from "./data.js";
 import { el } from "./dom.js";
 import { buildFoeOrder, spawnFoeFromQueue, syncPlayerForCurrentWave } from "./foe-queue.js";
 import { persist, getSnapshot, loadSave, withSaveMeta } from "./persistence.js";
@@ -385,7 +385,7 @@ export function winCampaign(): void {
   updateRecordsOnVictory();
   startVictoryCelebration(
     el.victoryEmojiLayer,
-    FOES.map((f) => f.emoji),
+    defeatedVictoryEmojis(gameState.foeOrder, gameState.foeQueue, gameState.deferredFoeIds, gameState.foe),
     gameState.player.emoji
   );
   persist();

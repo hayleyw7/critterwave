@@ -5,6 +5,7 @@ import { attackTeachText } from "../lib/combat-hints.js";
 import { HERO_PICKER_ORDER, heroPickerEmojisForViewport, isMobileHeroPickerViewport, measureHeroPickerColumnCount, resolveHeroPickerEmoji, trimHeroPickerEmojisToFullRows, estimateHeroPickerColumnCount } from "../lib/hero-groups.js";
 import { isDebugHost } from "../lib/save-validation.js";
 import { startVictoryCelebration, stopVictoryCelebration } from "../ui/victory-celebration.js";
+import { defeatedVictoryEmojis } from "../lib/victory-defeated.js";
 import { bindHelpDialog, restoreHelpDialog, bindSettingsDialog, closeSettings, openSettings } from "./app-help.js";
 import {
   clearLog,
@@ -15,7 +16,7 @@ import {
 import { resetGame, endGame, winCampaign, renderGameOverSummary, onAttack, onHeal, onDance, onRun, canUseCombatActions, applyCombatGateState, combatGateState } from "./combat.js";
 import { applyHeroColorTheme } from "./colors.js";
 import { CAMPAIGN_WAVES, SKIP_EXIT_FLUSH_KEY } from "./constants.js";
-import { FOES, HEROES } from "./data.js";
+import { HEROES } from "./data.js";
 import { el } from "./dom.js";
 import { activateModal, deactivateModal, trapModalTab } from "./modal-focus.js";
 import { persist, persistStatsOnly, persistSetupDraft, loadSave, loadSnapshot, applySnapshot, setConfirmActions, bindConfirmDialog, bindPageExitPersist, restorePendingConfirmIfNeeded, withSaveMeta, presentConfirm } from "./persistence.js";
@@ -31,6 +32,7 @@ import {
   unlockAudio,
 } from "./audio.js";
 import { render } from "./presentation.js";
+import { bindPanelScrollbar, bindRetroScrollbar } from "../ui/retro-scrollbar.js";
 import {
   bindSetupColorPicker,
   buildHeroColorSwatches,
@@ -725,7 +727,7 @@ export async function beginGame(): Promise<void> {
       }
       startVictoryCelebration(
         el.victoryEmojiLayer,
-        FOES.map((f) => f.emoji),
+        defeatedVictoryEmojis(gameState.foeOrder, gameState.foeQueue, gameState.deferredFoeIds, gameState.foe),
         gameState.player.emoji
       );
       el.gameOverSummary.textContent = `All ${CAMPAIGN_WAVES} waves cleared. Critterwave legend.`;
@@ -775,6 +777,14 @@ export async function init(): Promise<void> {
   document.addEventListener("keydown", trapModalTab);
   bindConfirmDialog();
   bindHelpDialog();
+  bindRetroScrollbar(el.gameOverBattleLog, document.getElementById("game-over-log-scrollbar"), el.gameOverLog);
+  bindRetroScrollbar(el.heroPicker, document.getElementById("hero-picker-scrollbar"));
+  bindPanelScrollbar(el.gameShell, "Game scroll position", "game-shell");
+  bindPanelScrollbar(el.helpPanel, "Help scroll position", "help-panel");
+  bindPanelScrollbar(el.settingsPanel, "Settings scroll position", "settings-panel");
+  bindPanelScrollbar(el.confirmPanel, "Confirmation scroll position", "confirm-panel");
+  bindPanelScrollbar(document.querySelector<HTMLElement>(".setup-panel"), "Character setup scroll position", "setup-panel");
+  bindPanelScrollbar(document.querySelector<HTMLElement>(".game-over-panel"), "Results scroll position", "game-over-panel");
   bindCombatTeachPopupDismissal();
   bindActions();
   bindPageExitPersist();

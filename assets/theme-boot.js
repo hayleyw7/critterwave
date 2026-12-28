@@ -1,4 +1,6 @@
 (function () {
+  // Embeds may disable the frame scrollbar. Keep the game itself scrollable.
+  if (window.self !== window.top) document.documentElement.dataset.embedded = "true";
   // Resolve before first paint so saved Off also applies to the title and loaders.
   var motionKey = "critterwave-motion";
   var motionChoice = "device";

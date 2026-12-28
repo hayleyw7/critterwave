@@ -10,7 +10,12 @@
             <p id="game-over-summary"></p>
             <details class="game-over-log">
               <summary>Battle Log</summary>
-              <ol class="game-over-log-list" id="game-over-battle-log"></ol>
+              <div class="game-over-log-scroll">
+                <ol class="game-over-log-list retro-scroll-content" id="game-over-battle-log"></ol>
+                <div class="retro-scrollbar" id="game-over-log-scrollbar" role="scrollbar" aria-label="Battle log scroll position" aria-controls="game-over-battle-log" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden>
+                  <span class="retro-scrollbar-thumb" aria-hidden="true"></span>
+                </div>
+              </div>
             </details>
             <button type="button" class="cmd cmd-restart" id="restart-btn">
               <span class="cmd-icon">↻</span>

@@ -13,8 +13,6 @@ const GRAVITY = 0.42;
 const BOUNCE_DAMPING = 0.72;
 const FRICTION = 0.985;
 const SPAWN_INTERVAL_MS = 110;
-const PARTICLE_SIZE_REM_MIN = 1.35;
-const PARTICLE_SIZE_REM_RANGE = 1.65;
 
 type Particle = {
   el: HTMLSpanElement;
@@ -44,8 +42,7 @@ function spawnParticle(width: number, emoji: string): void {
   el.textContent = emoji;
   el.setAttribute("aria-hidden", "true");
 
-  const sizeRem = PARTICLE_SIZE_REM_MIN + Math.random() * PARTICLE_SIZE_REM_RANGE;
-  el.style.fontSize = `${sizeRem}rem`;
+  el.style.setProperty("--victory-emoji-scale", String(Math.random()));
   layerEl.appendChild(el);
 
   const rect = el.getBoundingClientRect();
@@ -56,7 +53,7 @@ function spawnParticle(width: number, emoji: string): void {
   particles.push({
     el,
     x: Math.random() * (maxX - minX) + minX,
-    y: -40 - Math.random() * 120,
+    y: -half - Math.random() * 120,
     vx: (Math.random() - 0.5) * 10,
     vy: Math.random() * 3 + 1,
     rotation: Math.random() * 360,
@@ -72,8 +69,6 @@ function tick(): void {
 
   const bounds = layerEl.closest(".game-over")?.getBoundingClientRect();
   const { width, height } = bounds ?? layerEl.getBoundingClientRect();
-  const floor = height - 28;
-
   for (const particle of particles) {
     particle.vy += GRAVITY;
     particle.x += particle.vx;
@@ -82,6 +77,7 @@ function tick(): void {
     particle.vx *= FRICTION;
 
     const ceiling = particle.half;
+    const floor = Math.max(ceiling, height - ceiling);
     if (particle.y > floor) {
       particle.y = floor;
       particle.vy *= -BOUNCE_DAMPING;
@@ -128,14 +124,19 @@ function spawnStaticBackdrop(
   emojis: readonly string[]
 ): void {
   layer.textContent = "";
-  const shown = emojis.slice(0, 12);
+  const columns = Math.min(emojis.length, window.matchMedia("(min-width: 768px)").matches ? 6 : 5);
+  if (!columns) return;
+  const rows = Math.ceil(emojis.length / columns);
   for (let i = 0; i < emojis.length; i++) {
     const el = document.createElement("span");
     el.className = "victory-emoji victory-emoji-static";
-    el.textContent = shown[i]!;
-    el.style.left = `${12 + i * 14}%`;
-    el.style.bottom = `${8 + (i % 3) * 6}%`;
-    el.style.fontSize = `${1.5 + (i % 2) * 0.5}rem`;
+    el.textContent = emojis[i]!;
+    el.setAttribute("aria-hidden", "true");
+    const row = Math.floor(i / columns);
+    const rowCount = Math.min(columns, emojis.length - row * columns);
+    el.style.left = `${((i % columns + 0.5) / rowCount) * 100}%`;
+    el.style.top = `${((row + 0.5) / rows) * 100}%`;
+    el.style.setProperty("--victory-emoji-scale", String((i % 3) / 2));
     layer.appendChild(el);
   }
 }
@@ -148,7 +149,7 @@ export function startVictoryCelebration(
   stopVictoryCelebration(layer);
 
   victoryEmojis = shuffle(
-    emojis.filter((emoji) => emoji !== playerEmoji)
+    [...new Set(emojis.filter((emoji) => emoji !== playerEmoji))]
   );
 
   startBackdrop(layer);

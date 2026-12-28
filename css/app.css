@@ -369,6 +369,10 @@ html[data-theme="light"] .help-footer-controls [aria-hidden="true"] {
 .settings-panel { width: min(100%, 21rem); }
 .help-panel { padding-inline: calc(var(--space-4) + 16px); }
 .help-header .help-close { margin-inline-end: -16px; }
+/* A visible 24px scrollbar needs its own space, including around the X. */
+.help-panel.retro-panel-overflow { padding-inline-end: max(var(--retro-panel-padding), 36px); }
+.help-panel.retro-panel-overflow .help-close { margin-inline-end: 0; justify-content: flex-end; }
+.help-panel.retro-panel-overflow .help-close svg { transform: translateX(6px); }
 @media (min-width: 601px) {
   .help-panel { width: min(100%, calc(28rem + 32px)); }
   .settings-panel { width: min(100%, calc(21rem + 32px)); }

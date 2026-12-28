@@ -62,6 +62,9 @@
 }
 
 .victory-emoji {
+  --victory-emoji-min-size: 1.35rem;
+  --victory-emoji-size-range: 1.65rem;
+  font-size: calc(var(--victory-emoji-min-size) + var(--victory-emoji-size-range) * var(--victory-emoji-scale, 0.5));
   position: absolute;
   left: 0;
   top: 0;
@@ -72,8 +75,16 @@
   user-select: none;
 }
 
+@media (min-width: 768px) {
+  .victory-emoji {
+    --victory-emoji-min-size: 3.2rem;
+    --victory-emoji-size-range: 2.6rem;
+  }
+}
+
 .victory-emoji-static {
   transform: none;
+  will-change: auto;
   opacity: 0.85;
 }
 
@@ -121,8 +132,16 @@ html[data-theme="light"] .game-over:not(.game-victory) .game-over-panel {
   content: "▾  ";
 }
 
-.game-over-log:not([open]) .game-over-log-list {
+.game-over-log:not([open]) .game-over-log-scroll {
   display: none;
+}
+
+.game-over-log-scroll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: 0.65rem;
+  border: 2px solid var(--end-log-border);
+  background: var(--end-log-bg);
 }
 
 .game-over-log-list {
@@ -130,36 +149,21 @@ html[data-theme="light"] .game-over:not(.game-victory) .game-over-panel {
   flex-direction: column;
   gap: 0.45rem;
   max-height: min(42vh, 18rem);
-  margin: 0.65rem 0 0;
+  margin: 0;
   padding: 0.75rem 0.9rem 0.75rem 1.9rem;
   overflow-y: auto;
-  border: 2px solid var(--end-log-border);
-  background: var(--end-log-bg);
+  min-width: 0;
+  background: transparent;
   color: var(--text);
   font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.25;
-  scrollbar-color: var(--end-log-scrollbar-thumb) var(--end-log-scrollbar-track);
-  scrollbar-width: thin;
 }
 
 @media (max-width: 768px) {
   .game-over-log-list {
     padding-left: 1.4rem;
   }
-}
-
-.game-over-log-list::-webkit-scrollbar {
-  width: 0.75rem;
-}
-
-.game-over-log-list::-webkit-scrollbar-track {
-  background: var(--end-log-scrollbar-track);
-}
-
-.game-over-log-list::-webkit-scrollbar-thumb {
-  background: var(--end-log-scrollbar-thumb);
-  border: 2px solid var(--end-log-scrollbar-track);
 }
 
 .game-over-log-list li::marker {

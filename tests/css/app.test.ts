@@ -7,16 +7,16 @@ describe("css/app.css — footer", () => {
     expect(app).toContain(".meta-menu-toggle.sound-level-off");
   });
 
-  it("uses compact one-line footer labels on narrow or short viewports", () => {
+  it("uses compact one-line footer labels on narrow or short touch viewports", () => {
     const responsive = readCssModule("responsive.css");
     expect(responsive).toMatch(
-      /@media \(max-width: 480px\), \(max-height: 667px\) \{[\s\S]*?\.records-stat-label--long \{[\s\S]*?display: none;/
+      /@media \(max-width: 480px\), \(max-width: 615px\) and \(pointer: coarse\) and \(max-height: 667px\) \{[\s\S]*?\.records-stat-label--long \{[\s\S]*?display: none;/
     );
     expect(responsive).toMatch(
-      /@media \(max-width: 480px\), \(max-height: 667px\) \{[\s\S]*?\.records-stat-label--short \{[\s\S]*?display: inline;/
+      /@media \(max-width: 480px\), \(max-width: 615px\) and \(pointer: coarse\) and \(max-height: 667px\) \{[\s\S]*?\.records-stat-label--short \{[\s\S]*?display: inline;/
     );
     expect(responsive).toMatch(
-      /@media \(max-width: 480px\), \(max-height: 667px\) \{[\s\S]*?\.records-bar \{[\s\S]*?flex-wrap: nowrap;/
+      /@media \(max-width: 480px\), \(max-width: 615px\) and \(pointer: coarse\) and \(max-height: 667px\) \{[\s\S]*?\.records-bar \{[\s\S]*?flex-wrap: nowrap;/
     );
   });
 });

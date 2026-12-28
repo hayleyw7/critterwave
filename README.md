@@ -21,12 +21,14 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - Taking damage drops **1 HYPE** (yours or theirs when they get hit)
 - **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 30 waves still fully top you up
 - A fresh shuffled roster each run; defeated or skipped foes never return during that run
+- The victory celebration features only the critters defeated in that run, once each, with larger sprites on desktop
 - **Records persist** in this browser (wins and completed runs)
 - Procedural **music and sound effects** with separate High / Low / Off controls
 - **Motion** controls under Settings → Display: On, Off, or Device
 - **Combat hints** on early fights · see [Combat hints](#combat-hints) below
 - **Mid-run save** · refresh and your fight continues (with a “restored” message)
-- Responsive battle screen centered in the available space, with browser safe-area support
+- Responsive battle screen centered in the available space, with browser safe-area support and single-row LV, ATK, and HYPE stats; short desktop windows scroll instead of clipping
+- Shared large, touch-draggable scrollbars in the critter picker, full battle log, and scrollable dialogs
 - Settings apply and save immediately when selected
 - Retro **CRT scanlines** · subtle in both light and dark mode
 - Title screen credits Bunhouse Labs

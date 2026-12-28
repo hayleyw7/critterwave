@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
+import { patchSaveSnapshot, readSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
+import { FOES } from "../src/data/foes-data.js";
 import { clearSave, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 
 test.describe("setup — hero color", () => {
@@ -140,10 +141,56 @@ test.describe("game-over — restart and victory", () => {
     await expect(page.locator("#wave-banner")).toContainText("Wave 1");
   });
 
-  test("victory screen spawns emoji celebration layer", async ({ page }) => {
+  test("victory celebrates only the 30 foes defeated in this run, once each, and respects motion and viewport size", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?debug=win-log");
+    await expect(page.locator("#game-over")).toBeVisible({ timeout: 15_000 });
+    const layer = page.locator("#victory-emoji-layer");
+    const sprites = layer.locator(".victory-emoji");
+    await expect(layer).not.toHaveClass(/hidden/);
+    await expect(sprites).toHaveCount(30, { timeout: 10_000 });
+
+    const saved = await readSaveSnapshot(page);
+    const order = saved.foeOrderIds as string[];
+    const queue = saved.foeQueueIds as string[];
+    const skipped = saved.deferredFoeIds as string[];
+    const finalFoe = saved.foe as { id: string; hp: number };
+    const player = saved.player as { emoji: string };
+    const byId = new Map(FOES.map((foe) => [foe.id, foe.emoji]));
+    expect(finalFoe.hp).toBe(0);
+    expect(skipped.length).toBeGreaterThan(0);
+    const expected = order.filter(id =>
+      !skipped.includes(id) && (!queue.includes(id) || id === finalFoe.id)
+    ).map(id => byId.get(id)!).sort();
+    expect(expected).toHaveLength(30);
+    const actual = (await sprites.allTextContents()).sort();
+    expect(actual).toEqual(expected);
+    expect(new Set(actual).size).toBe(30);
+    expect(actual).not.toContain(player.emoji);
+    for (const id of skipped) expect(actual).not.toContain(byId.get(id));
+
+    const desktopSizes = await sprites.evaluateAll(els => els.map(el => parseFloat(getComputedStyle(el).fontSize)));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(layer.locator(".victory-emoji-static")).toHaveCount(30);
+    expect((await sprites.allTextContents()).sort()).toEqual(expected);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Reload the saved victory, not the debug campaign.
+    await page.goto("/");
+    await expect(page.locator("#game-over")).toBeVisible();
+    await expect(layer.locator(".victory-emoji-static")).toHaveCount(30);
+    expect((await sprites.allTextContents()).sort()).toEqual(expected);
+    const mobileSizes = await sprites.evaluateAll(els => els.map(el => parseFloat(getComputedStyle(el).fontSize)));
+    expect(Math.min(...desktopSizes)).toBeGreaterThan(Math.max(...mobileSizes));
+    expect(await sprites.evaluateAll(els => els.every(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight;
+    }))).toBe(true);
+  });
+
+  test("the empty instant debug win does not pretend to have defeated critters", async ({ page }) => {
     await page.goto("/?debug=win");
     await expect(page.locator("#game-over")).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator("#victory-emoji-layer")).not.toHaveClass(/hidden/);
-    await expect(page.locator("#victory-emoji-layer .victory-emoji")).not.toHaveCount(0);
+    await expect(page.locator("#victory-emoji-layer .victory-emoji")).toHaveCount(0);
   });
 });

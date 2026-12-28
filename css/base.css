@@ -107,27 +107,71 @@ body {
 
 *::-webkit-scrollbar-track {
   background: var(--scrollbar-track);
-  box-shadow: inset 0 0 0 1px var(--scrollbar-border);
 }
 
 *::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
-  border: 2px solid var(--scrollbar-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 *::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
-  border-color: var(--panel-light);
 }
 
 *::-webkit-scrollbar-thumb:active {
   background: var(--panel-light);
-  border-color: var(--highlight);
 }
 
 *::-webkit-scrollbar-corner {
   background: var(--scrollbar-track);
+}
+
+/* Shared draggable scrollbar for long lists. Native scroll and the same
+   flat palette remain the fallback for other scrollable panels. */
+.has-custom-scrollbar > .retro-scroll-content {
+  scrollbar-width: none;
+}
+
+.has-custom-scrollbar > .retro-scroll-content::-webkit-scrollbar {
+  display: none;
+}
+
+.retro-scrollbar {
+  position: relative;
+  width: 24px;
+  background: var(--scrollbar-track);
+  border: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.retro-scrollbar[hidden] {
+  display: none;
+}
+
+.retro-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 44px;
+  background: var(--scrollbar-thumb);
+  pointer-events: none;
+}
+
+.retro-scrollbar:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: -2px;
+}
+
+/* Modal scrollbars sit flush inside the outer panel border, without
+   shrinking the panel when its content fits. */
+.retro-panel-scrollbar {
+  position: fixed;
+  z-index: 2;
+}
+
+.retro-scroll-content.retro-panel-overflow {
+  padding-inline-end: max(var(--retro-panel-padding), calc(24px + var(--space-1)));
 }
 
 /* Animated starfield */
