@@ -91,6 +91,41 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     await expect(page.locator("#foe-buff")).toHaveText("HYPE 0/5");
   });
 
+  for (const startingHype of [0, 4]) {
+    test(`HYPE at ${startingHype} pulses once, with reduced motion respected`, async ({ page }) => {
+      for (const motion of ["no-preference", "reduce"] as const) {
+        await page.emulateMedia({ reducedMotion: motion });
+        await startFreshRun(page);
+        if (startingHype === 4) {
+          await patchSaveSnapshot(page, { hypeLevel: 4 });
+          await reloadAfterSavePatch(page);
+        }
+
+        await page.evaluate(() => {
+          const events: string[] = [];
+          (window as unknown as { hypeAnimations: string[] }).hypeAnimations = events;
+          document.querySelector("#player-hype-wrap")!.addEventListener("animationstart", (event) => {
+            const animation = event as AnimationEvent;
+            if (animation.animationName !== "hype-teach-flash") return;
+            const style = getComputedStyle(animation.target as Element);
+            events.push(`${style.animationIterationCount}:${style.animationDuration}`);
+          });
+          Math.random = () => 0;
+        });
+
+        await page.getByRole("button", { name: "Dance" }).click();
+        await expect(page.locator("#player-buff")).toHaveText(`HYPE ${startingHype + 1}/5`);
+        const wrap = page.locator("#player-hype-wrap");
+        await expect(wrap).not.toHaveClass(/hype-first-dance-flash|hype-maxed-flash/, { timeout: 1200 });
+        const events = await page.evaluate(() => (window as unknown as { hypeAnimations: string[] }).hypeAnimations);
+        expect(events).toEqual(motion === "reduce" ? [] : ["1:0.45s", "1:0.45s"]);
+        if (startingHype === 4) {
+          await expect(wrap).toHaveClass(/hype-maxed/);
+        }
+      }
+    });
+  }
+
   test("run away keeps wave and shows next foe", async ({ page }) => {
     await startFreshRun(page);
     const waveBefore = await page.locator("#wave-banner").textContent();
