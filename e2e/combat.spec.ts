@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DANCE_RESPONSES } from "../src/content/dance-responses.js";
 import { patchSaveSnapshot, reloadAfterSavePatch, readSaveSnapshot } from "./helpers/save.js";
 import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 
@@ -91,38 +92,58 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     await expect(page.locator("#foe-buff")).toHaveText("HYPE 0/5");
   });
 
-  for (const startingHype of [0, 4]) {
-    test(`HYPE at ${startingHype} pulses once, with reduced motion respected`, async ({ page }) => {
-      for (const motion of ["no-preference", "reduce"] as const) {
-        await page.emulateMedia({ reducedMotion: motion });
-        await startFreshRun(page);
-        if (startingHype === 4) {
-          await patchSaveSnapshot(page, { hypeLevel: 4 });
-          await reloadAfterSavePatch(page);
-        }
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`both sides pulse once on first gain and every refill to max HYPE (${motion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await startFreshRun(page);
+      const player = page.locator("#player-hype-wrap");
+      const foe = page.locator("#foe-hype-wrap");
+      const dance = page.getByRole("button", { name: "Dance" });
 
-        await page.evaluate(() => {
+      const observeDance = async (random: number, playerHype: number, foeHype: number, sides: string[]) => {
+        await page.evaluate(value => {
           const events: string[] = [];
           (window as unknown as { hypeAnimations: string[] }).hypeAnimations = events;
-          document.querySelector("#player-hype-wrap")!.addEventListener("animationstart", (event) => {
+          const listener = (event: Event) => {
             const animation = event as AnimationEvent;
             if (animation.animationName !== "hype-teach-flash") return;
-            const style = getComputedStyle(animation.target as Element);
-            events.push(`${style.animationIterationCount}:${style.animationDuration}`);
-          });
-          Math.random = () => 0;
-        });
-
-        await page.getByRole("button", { name: "Dance" }).click();
-        await expect(page.locator("#player-buff")).toHaveText(`HYPE ${startingHype + 1}/5`);
-        const wrap = page.locator("#player-hype-wrap");
-        await expect(wrap).not.toHaveClass(/hype-first-dance-flash|hype-maxed-flash/, { timeout: 1200 });
+            const target = animation.target as Element;
+            const style = getComputedStyle(target);
+            events.push(`${target.closest(".hype-stat-wrap")?.id}:${style.animationIterationCount}:${style.animationDuration}`);
+          };
+          document.addEventListener("animationstart", listener);
+          Math.random = () => value;
+        }, random);
+        await dance.click();
+        await expect(page.locator("#player-buff")).toHaveText(`HYPE ${playerHype}/5`);
+        await expect(page.locator("#foe-buff")).toHaveText(`HYPE ${foeHype}/5`);
+        await expect(dance).toBeEnabled();
+        await expect(player).not.toHaveClass(/hype-(maxed|first-dance)-flash/, { timeout: 1200 });
+        await expect(foe).not.toHaveClass(/hype-(maxed|first-dance)-flash/, { timeout: 1200 });
         const events = await page.evaluate(() => (window as unknown as { hypeAnimations: string[] }).hypeAnimations);
-        expect(events).toEqual(motion === "reduce" ? [] : ["1:0.45s", "1:0.45s"]);
-        if (startingHype === 4) {
-          await expect(wrap).toHaveClass(/hype-maxed/);
-        }
-      }
+        const expected = motion === "reduce" ? [] : sides.flatMap(side => Array(2).fill(`${side}-hype-wrap:1:0.45s`));
+        expect(events.sort()).toEqual(expected.sort());
+        if (playerHype === 5) await expect(player).toHaveClass(/hype-maxed/);
+        if (foeHype === 5) await expect(foe).toHaveClass(/hype-maxed/);
+      };
+
+      const playerOnly = 0;
+      const foeOnly = 4.5 / DANCE_RESPONSES.length;
+      const both = 14.5 / DANCE_RESPONSES.length;
+      await observeDance(playerOnly, 1, 0, ["player"]);
+      await observeDance(foeOnly, 1, 1, ["foe"]);
+      await observeDance(both, 2, 2, []);
+      await patchSaveSnapshot(page, { hypeLevel: 4, foeHypeLevel: 4 });
+      await reloadAfterSavePatch(page);
+      await observeDance(both, 5, 5, ["player", "foe"]);
+      // Already full: no repeat pulse, just a steady highlight.
+      await observeDance(both, 5, 5, []);
+      await reloadAfterSavePatch(page);
+      // A resumed full meter remains steady too.
+      await observeDance(both, 5, 5, []);
+      await patchSaveSnapshot(page, { hypeLevel: 4, foeHypeLevel: 4 });
+      await reloadAfterSavePatch(page);
+      await observeDance(both, 5, 5, ["player", "foe"]);
     });
   }
 
