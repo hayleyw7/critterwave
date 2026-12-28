@@ -381,13 +381,17 @@ test("Game Over backdrop and panel hide underlying battle pixels in both themes"
 test("a completed campaign increases Wins once, a loss only increases Runs, and reload preserves both", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await startFreshRun(page);
-  await expect(page.locator("#stat-wins")).toHaveText("0");
+  await expect(page.locator("#stat-best")).toHaveText("0/30");
+  await expect(page.locator("#stat-best")).toBeVisible();
+  await expect(page.locator("#stat-wins")).toBeHidden();
   await expect(page.locator("#stat-runs")).toHaveText("0");
   await patchSaveSnapshot(page, { wave: 30, foe: { hp: 1 } });
   await reloadAfterSavePatch(page);
   await page.getByRole("button", { name: "Attack", exact: true }).click();
   await expect(page.locator("#game-over-tag")).toHaveText("YOU WIN!");
   await expect(page.locator("#stat-wins")).toHaveText("1");
+  await expect(page.locator("#stat-wins")).toBeVisible();
+  await expect(page.locator("#stat-best")).toBeHidden();
   await expect(page.locator("#stat-runs")).toHaveText("1");
   await page.reload();
   await expect(page.locator("#stat-wins")).toHaveText("1");
@@ -402,4 +406,22 @@ test("a completed campaign increases Wins once, a loss only increases Runs, and 
   await page.reload();
   await expect(page.locator("#stat-wins")).toHaveText("1");
   await expect(page.locator("#stat-runs")).toHaveText("2");
+});
+
+
+test("Best waves cleared increases after a loss and persists until the first win", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startFreshRun(page);
+  await patchSaveSnapshot(page, { wave: 2, player: { hp: 1 }, foe: { hp: 999, maxHp: 999, attack: 20 } });
+  await reloadAfterSavePatch(page);
+  await page.getByRole("button", { name: "Attack", exact: true }).click();
+  await expect(page.locator("#game-over-tag")).toHaveText("GAME OVER");
+  await expect(page.locator("#stat-best")).toHaveText("1/30");
+  await expect(page.locator("#stat-wins")).toBeHidden();
+  await expect(page.locator("#stat-runs")).toHaveText("1");
+  await page.reload();
+  await expect(page.locator("#stat-best")).toHaveText("1/30");
+  await expect(page.locator("#stat-wins")).toBeHidden();
+  await expect(page.locator("#stat-runs")).toHaveText("1");
 });

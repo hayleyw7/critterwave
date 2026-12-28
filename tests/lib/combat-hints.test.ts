@@ -22,6 +22,7 @@ import {
   recordHealForHints,
   recordPlayerDamageForHints,
   hypeMaxPresentation,
+  tryCelebrateFirstMaxHype,
   tryCelebrateFirstFoeHype,
   tryCelebrateFirstPlayerHype,
   tryCelebrateFirstWaveVictoryHeal,
@@ -480,7 +481,30 @@ describe("combat hints — teach flashes", () => {
     expect(tryCelebrateFirstPlayerHype(healed.flags, 1).flashFirstHype).toBe(false);
   });
 
-  it("max hype blinks on each reach and stays highlighted while capped", () => {
+  it("celebrates maximum hype once per side, including after a drop and refill", () => {
+    const initial = fresh();
+    expect(tryCelebrateFirstMaxHype(initial, "player", 4).flashFirstMaxHype).toBe(false);
+    const player = tryCelebrateFirstMaxHype(initial, "player", 5);
+    expect(player.flashFirstMaxHype).toBe(true);
+    expect(tryCelebrateFirstMaxHype(player.flags, "player", 4).flashFirstMaxHype).toBe(false);
+    expect(tryCelebrateFirstMaxHype(player.flags, "player", 5).flashFirstMaxHype).toBe(false);
+    const foe = tryCelebrateFirstMaxHype(player.flags, "foe", 5);
+    expect(foe.flashFirstMaxHype).toBe(true);
+    expect(tryCelebrateFirstMaxHype(foe.flags, "foe", 5).flashFirstMaxHype).toBe(false);
+    expect(tryCelebrateFirstMaxHype(fresh(), "player", 5).flashFirstMaxHype).toBe(true);
+  });
+
+  it("preserves first max hype flags through restore, and does not replay a full legacy meter", () => {
+    const won = tryCelebrateFirstMaxHype(fresh(), "player", 5).flags;
+    const snapshot = combatHintsForSnapshot(won);
+    const restored = combatHintsAfterMidRunRestore(createCombatHintsState(snapshot), 0, 5);
+    expect(restored.celebratedFirstPlayerMaxHype).toBe(true);
+    expect(restored.celebratedFirstFoeMaxHype).toBe(true);
+    expect(tryCelebrateFirstMaxHype(restored, "player", 5).flashFirstMaxHype).toBe(false);
+    expect(tryCelebrateFirstMaxHype(restored, "foe", 5).flashFirstMaxHype).toBe(false);
+  });
+
+  it("detects max hype transitions and stays highlighted while capped", () => {
     expect(hypeMaxPresentation(4, 5)).toEqual({ atMax: true, flashReachedMax: true });
     expect(hypeMaxPresentation(5, 5)).toEqual({ atMax: true, flashReachedMax: false });
     expect(hypeMaxPresentation(5, 4)).toEqual({ atMax: false, flashReachedMax: false });

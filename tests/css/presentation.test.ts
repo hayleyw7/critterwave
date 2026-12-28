@@ -4,16 +4,19 @@ import { readCssModule } from "./bundle.js";
 describe("css/presentation.css — teach flashes", () => {
   const styles = readCssModule("presentation.css");
 
-  it("pulses hype bar and text once in unison on first-hype and maxed flashes", () => {
+  it("flashes hype bar and text three times in unison on first-hype and maxed flashes", () => {
     const flashRule = styles.match(
-      /\.hype-stat-wrap\.hype-first-dance-flash \.hype-bar,\s*[\s\S]*?animation: hype-teach-flash 0\.45s ease-out 1;/
+      /\.hype-stat-wrap\.hype-first-dance-flash \.hype-bar,\s*[\s\S]*?animation: hype-teach-flash 0\.45s ease-out 3;/
     )?.[0];
 
-    expect(flashRule).toContain(".hype-stat-wrap.hype-first-dance-flash .hype-stat");
+    expect(flashRule).toContain(".hype-stat-wrap.hype-first-dance-flash .hype-stat::after");
     expect(flashRule).toContain(".hype-stat-wrap.hype-maxed-flash .hype-bar");
-    expect(flashRule).toContain(".hype-stat-wrap.hype-maxed-flash .hype-stat");
+    expect(flashRule).toContain(".hype-stat-wrap.hype-maxed-flash .hype-stat::after");
+    expect(styles).toMatch(/\.hype-stat-wrap\.hype-first-dance-flash \.hype-stat,\s*\.hype-stat-wrap\.hype-maxed-flash \.hype-stat \{\s*animation: hype-label-flash 0\.45s ease-out 3;/);
     expect(flashRule).not.toContain("animation-delay");
     expect(styles).toContain("@keyframes hype-teach-flash");
+    expect(styles).toContain("animation: hype-settle-flash 1.35s ease-out 1 both;");
+    expect(styles).toMatch(/@keyframes hype-settle-flash \{[\s\S]*?100% \{\s*box-shadow: 0 0 10px 2px var\(--hype-flash-color\);/);
     expect(styles).not.toContain("@keyframes hype-teach-text-pulse");
   });
 

@@ -1,6 +1,7 @@
 import { applyColorMode, parseColorMode, runColorModeTransition } from "../lib/color-mode.js";
 import { applyFoeColorTheme, applyHeroColorTheme } from "./colors.js";
 import { el } from "./dom.js";
+import { CAMPAIGN_WAVES } from "./constants.js";
 import { loadSave as loadSaveFromStorage, readPersistedFields, withSaveMeta as withSaveMetaForMode, writeSaveJson } from "./save-io.js";
 import { gameState } from "./state.js";
 
@@ -47,6 +48,9 @@ export function setThemePreference(value: string): void {
 
 export function renderRecords(): void {
   const save = loadSaveFromStorage(gameState.currentColorMode);
+  el.best.textContent = `${save.bestWave}/${CAMPAIGN_WAVES}`;
   el.wins.textContent = String(save.wins);
+  el.bestRecord.hidden = save.wins > 0;
+  el.winsRecord.hidden = save.wins === 0;
   el.runs.textContent = String(save.runsPlayed);
 }

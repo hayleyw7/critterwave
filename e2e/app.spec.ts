@@ -3,17 +3,18 @@ import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
 import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 import { clickFooterMenuButton } from "./helpers/app.js";
 
-  test("wins live in the footer not the top hud", async ({ page }) => {
+  test("Best and Wins live in the footer not the top hud", async ({ page }) => {
     await startFreshRun(page);
-    await expect(page.locator(".records-bar #stat-wins")).toBeVisible();
+    await expect(page.locator(".records-bar #stat-best")).toBeVisible();
+    await expect(page.locator(".records-bar #stat-wins")).toBeHidden();
     await expect(page.locator(".hud-stats #stat-wins")).toHaveCount(0);
-    await expect(page.getByText("Wins", { exact: true })).toBeVisible();
+    await expect(page.getByText("Best", { exact: true })).toBeVisible();
   });
 
   test("compact one-line footer on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await startFreshRun(page);
-    await expect(page.getByText("Wins", { exact: true })).toBeVisible();
+    await expect(page.getByText("Best", { exact: true })).toBeVisible();
     await expect(page.getByText("Runs", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "How to play" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
@@ -99,9 +100,9 @@ test.describe("ui labels", () => {
     await expect(page.locator('input[name="game-theme"][value="device"]')).toBeChecked();
   });
 
-  test("shows wins and new run labels", async ({ page }) => {
+  test("shows Best and new run labels", async ({ page }) => {
     await startFreshRun(page);
-    await expect(page.getByText("Wins", { exact: true })).toBeVisible();
+    await expect(page.getByText("Best", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "New Run", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Start a new run?" })).toBeVisible();
   });
@@ -166,6 +167,13 @@ test("large Wins values move Runs naturally without overlapping the footer butto
   await page.setViewportSize({ width: 390, height: 844 });
   await startFreshRun(page);
   const runs = page.locator('#stat-runs');
+  await page.evaluate(key => {
+    const data = JSON.parse(localStorage.getItem(key)!);
+    Object.assign(data, { wins: 1, bestWave: 30, runsPlayed: 1 });
+    localStorage.setItem(key, JSON.stringify(data));
+  }, STORAGE_KEY);
+  await page.reload();
+  await expect(page.locator('#stat-wins')).toBeVisible();
   const before = (await runs.boundingBox())!.x;
   await page.evaluate(key => {
     const data = JSON.parse(localStorage.getItem(key)!);

@@ -104,7 +104,7 @@
             <li><a class="help-feedback" href="https://bunhouselabs.com/critterwave/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy <svg class="help-feedback-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg></a></li>
             <li><a class="help-feedback" href="https://bunhouselabs.com/" target="_blank" rel="noopener noreferrer">More from Bunhouse Labs <svg class="help-feedback-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg></a></li>
           </ul>
-          <p class="help-version">Version 2.0.2</p>
+          <p class="help-version">Version 2.0.3</p>
         </div>
       </div>
     </div>
@@ -437,7 +437,11 @@
 
       <footer class="records-bar" aria-label="Lifetime stats and game options">
         <div class="records-stats">
-          <span class="records-stat" aria-label="Wins">
+          <span class="records-stat" id="record-best" aria-label="Best waves cleared">
+            <span class="records-stat-label">Best</span>
+            <span class="records-stat-value" id="stat-best">0/30</span>
+          </span>
+          <span class="records-stat" id="record-wins" aria-label="Wins" hidden>
             <span class="records-stat-label">Wins</span>
             <span class="records-stat-value" id="stat-wins">0</span>
           </span>
@@ -464,6 +468,6 @@
       </footer>
     </div>
 
-    <script type="module" src="js/game.js?v=1798431536094"></script>
+    <script type="module" src="js/game.js?v=1798440747149"></script>
   </body>
 </html>

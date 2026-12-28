@@ -4,6 +4,24 @@ import { FOES } from "../src/data/foes-data.js";
 import { clearSave, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 
 test.describe("setup — hero color", () => {
+  test("new players receive a random color and the setup draft retains it after reload", async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = sessionStorage.getItem("color-test-initialized");
+      Math.random = () => seen ? 0.1 : 0.6;
+      sessionStorage.setItem("color-test-initialized", "1");
+    });
+    await page.goto("/");
+    await expect(page.locator("#character-setup")).toBeVisible();
+    const color = page.locator("#hero-color-toggle");
+    await expect(color).toHaveAttribute("aria-label", "Card color: Sky");
+    await page.reload();
+    await expect(color).toHaveAttribute("aria-label", "Card color: Sky");
+    await color.click();
+    await page.locator('.setup-color-swatch[data-theme="amber"]').click();
+    await page.reload();
+    await expect(color).toHaveAttribute("aria-label", "Card color: Gold");
+  });
+
   test("picker saves heroColorTheme and applies it after reload", async ({ page }) => {
     await clearSave(page);
     await page.locator(".emoji-pick").first().click();

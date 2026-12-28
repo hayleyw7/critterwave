@@ -160,6 +160,10 @@
   line-height: 1;
 }
 
+.records-stat[hidden] {
+  display: none;
+}
+
 .records-stat .records-stat-label {
   color: var(--records-label);
 }
@@ -383,11 +387,11 @@ html[data-theme="light"] .help-footer-controls [aria-hidden="true"] {
 .settings-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-1); min-inline-size: 0; }
 .settings-choices .motion-choice { min-height: 28px; padding: 4px 6px; color: var(--text); font-family: var(--font-ui); cursor: pointer; }
 .settings-choices .motion-choice input { accent-color: var(--gold); }
-.settings-choices .motion-choice:hover { color: var(--text); }
+.settings-choices .motion-choice:hover { color: var(--text); background: transparent; }
 .sound-toggle { position: relative; }
 .sound-toggle .speaker-off, .sound-toggle.meta-btn-muted .speaker-on { display: none; }
 .sound-toggle.meta-btn-muted .speaker-off { display: inline; }
-.meta-actions > .meta-btn-icon:hover, .meta-actions > details > .meta-btn-icon:hover { border-color: var(--meta-btn-border); }
+.meta-actions > .meta-btn-icon:hover, .meta-actions > details > .meta-btn-icon:hover { background: var(--meta-btn-bg); border-color: var(--meta-btn-border); }
 .meta-actions > .meta-btn-icon:focus-visible, .meta-actions > details > .meta-btn-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-color: var(--meta-btn-border); }
 .meta-actions .new-run-toggle, .meta-actions .new-run-toggle:hover { color: var(--new-run-text); }
 @media (max-width: 420px) { .settings-row legend { min-width: 3.8rem; } .settings-choices { gap: 0 2px; } .settings-choices .motion-choice { padding-inline: 4px; } }

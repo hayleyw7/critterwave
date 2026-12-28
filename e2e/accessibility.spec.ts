@@ -108,3 +108,136 @@ test("all six HYPE palette labels use legible theme-specific colors", async ({ p
     }
   }
 });
+
+
+test.describe("Settings radio pointer feedback", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test("footer touch buttons keep their normal backgrounds after tapping", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await startFreshRun(page);
+    const selectors = ["#help-btn", "#settings-btn", "#sound-toggle", "#quit-btn"];
+    for (const selector of selectors) {
+      const button = page.locator(selector);
+      const background = await button.evaluate(el => getComputedStyle(el).backgroundColor);
+      await button.tap();
+      if (selector === "#help-btn") await page.getByRole("button", { name: "Close help" }).tap();
+      if (selector === "#settings-btn") await page.getByRole("button", { name: "Close settings" }).tap();
+      if (selector === "#quit-btn") await page.getByRole("button", { name: "Cancel" }).tap();
+      await expect(button).toHaveCSS("background-color", background);
+    }
+  });
+
+  test("touch selections show only the native checked radio, without a label background", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await startFreshRun(page);
+    await page.getByRole("button", { name: "Settings", exact: true }).tap();
+    for (const [name, value] of [
+      ["game-theme", "device"],
+      ["game-theme", "dark"],
+      ["game-motion", "off"],
+      ["game-music", "low"],
+      ["game-sfx", "off"],
+      ["game-theme", "light"],
+    ]) {
+      const radio = page.locator(`input[name="${name}"][value="${value}"]`);
+      await radio.tap();
+      await expect(radio).toBeChecked();
+      const label = radio.locator("..");
+      await expect(label).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    }
+  });
+});
+
+test("Settings radios preserve visible keyboard focus without a pointer background", async ({ page }) => {
+  await startFreshRun(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const light = page.locator('input[name="game-theme"][value="light"]');
+  await light.click();
+  await expect(light).toBeChecked();
+  await expect(light.locator("..")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.keyboard.press("ArrowRight");
+  const dark = page.locator('input[name="game-theme"][value="dark"]');
+  await expect(dark).toBeFocused();
+  await expect(dark).toBeChecked();
+  await expect(dark.locator("..")).toHaveCSS("outline-style", "solid");
+  await expect(dark.locator("..")).toHaveCSS("outline-width", "2px");
+});
+
+
+test("footer button hover keeps the normal background and keyboard focus remains visible", async ({ page }) => {
+  await startFreshRun(page);
+  for (const selector of ["#help-btn", "#settings-btn", "#sound-toggle", "#quit-btn"]) {
+    const button = page.locator(selector);
+    await page.mouse.move(0, 0);
+    const background = await button.evaluate(el => getComputedStyle(el).backgroundColor);
+    await button.hover();
+    await expect(button).toHaveCSS("background-color", background);
+  }
+  const sound = page.locator("#sound-toggle");
+  await sound.focus();
+  await page.keyboard.press("Tab");
+  const restart = page.locator("#quit-btn");
+  await expect(restart).toBeFocused();
+  await expect(restart).toHaveCSS("outline-style", "solid");
+});
+
+test("full HYPE has a readable violet light-mode glow and steady reduced-motion outline on both cards", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await startFreshRun(page, { name: "Moonberry" });
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator('input[name="game-theme"][value="light"]').check();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).not.toHaveClass(/color-mode-changing/);
+  const readings = await page.evaluate(async () => {
+    const { applyHeroColorTheme, applyFoeColorTheme } = await import(new URL("/js/game/colors.js", location.href).href);
+    const { gameState } = await import(new URL("/js/game/state.js", location.href).href);
+    const { render } = await import(new URL("/js/game/presentation.js", location.href).href);
+    gameState.hypeLevel = 5;
+    gameState.foeHypeLevel = 5;
+    gameState.displayedPlayerHype = 5;
+    gameState.displayedFoeHype = 5;
+    gameState.suppressTeachFlashesThisRender = true;
+    render();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext("2d")!;
+    const luminance = (color: string) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const pixels = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
+      const [r, g, b] = pixels.map(channel => {
+        const v = channel / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return ["green", "amber", "rose", "sky", "coral", "fuchsia"].flatMap(id => {
+      applyHeroColorTheme(id);
+      applyFoeColorTheme(id);
+      return ["player", "foe"].map(side => {
+        const wrap = document.getElementById(`${side}-hype-wrap`)!;
+        const label = document.getElementById(`${side}-buff`)!;
+        const bar = document.getElementById(`${side}-hype-bar`)!;
+        const fg = getComputedStyle(label).color;
+        const bg = getComputedStyle(wrap.closest(".hp-wrap")!).backgroundColor;
+        const l1 = luminance(fg);
+        const l2 = luminance(bg);
+        return { fg, bg, l1, l2, ratio: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05), shadow: getComputedStyle(bar).boxShadow, halo: getComputedStyle(label, "::after").content };
+      });
+    });
+  });
+  for (const reading of readings) {
+    expect(reading.fg).toBe("rgb(99, 38, 169)");
+    expect(reading.ratio, JSON.stringify(reading)).toBeGreaterThanOrEqual(4.5);
+    expect(reading.shadow).toContain("rgba(176, 107, 255, 0.9)");
+    expect(reading.halo).toBe("none");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "");
+  for (const side of ["player", "foe"]) {
+    const bar = page.locator(`#${side}-hype-bar`);
+    await expect(bar).toHaveCSS("box-shadow", "rgb(99, 38, 169) 0px 0px 0px 2px");
+  }
+});

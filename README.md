@@ -14,7 +14,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - Win **30 waves** against a random selection from **101** hand-picked alliterative foes (critters and fantasy creatures)
 - **Levels 1–10** · classic RPG pacing: stay Lv 1 for waves 1–3, level up at **4, 7, 10…**. HP, ATK, and healing reliability grow with you
 - Foe **LV** varies around yours · easier critters fight below your level, tougher ones above (same rules from wave 1)
-- Pick any roster emoji as your hero, name them, and choose a **card color** · the setup grid only shows **full rows** (the column count follows your window width)
+- Pick any roster emoji as your hero, name them, and choose a **card color** (randomly preselected on first setup) · the setup grid only shows **full rows** (the column count follows your window width)
 - **Light and dark themes** · Settings remembers Light, Dark, or Device. The browser and installed app also use the active theme
 - **Heal** (1–7 HP at Lv 1, gradually increasing to 8–12 HP at Lv 10) on your turn. It’s the main way to recover HP. The foe counterattacks. It does not build HYPE
 - **Dance** for random foe reactions · HYPE for you and/or the foe when the line grants it, or neither (max **5 HYPE** each, with **+1 ATK per HYPE**)
@@ -22,7 +22,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - **Partial heal after each wave victory** · regain **30%** of missing max HP (rounded up). A sparkle and floating number show how much HP you regain. The start of wave 1 and beating all 30 waves still fully top you up
 - A fresh shuffled roster each run; defeated or skipped foes never return during that run
 - The victory celebration features only the critters defeated in that run, once each, with larger sprites on desktop
-- **Records persist** in this browser (wins and completed runs)
+- **Records persist** in this browser (personal best, wins, and completed runs)
 - Procedural **music and sound effects** with separate High / Low / Off controls
 - **Motion** controls under Settings → Display: On, Off, or Device
 - **Combat hints** on early fights · see [Combat hints](#combat-hints) below
@@ -54,13 +54,13 @@ Hints teach the four actions during your first run (each dismisses after you use
 | **After a wasted heal** (or wave 12+ at full HP with 0 hype) | **Dance** outline + tooltip: *Dance may add HYPE · makes hits stronger, for you and/or the foe.* |
 | **Lethal HP** (foe’s hit would KO you) | **Run** outline + tooltip: *Run away · skip this foe permanently, heal a little, and lose all HYPE.* |
 
-Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run.
+Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing.
 
 ## Footer
 
 | Element | What it does |
 |---------|----------------|
-| **Wins** | Number of runs completed by defeating all 30 waves. |
+| **Best / Wins** | Highest number of waves cleared until your first win, then the number of runs completed by defeating all 30 waves. |
 | **Runs Played** | How many runs you’ve finished (game over or victory). |
 | **Settings: Theme** | Light, Dark, or Device switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
 | **Settings: Audio** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |

@@ -505,8 +505,19 @@ html[data-theme="light"] .hp-fill::after {
 }
 
 .hype-stat {
+  position: relative;
   min-width: 0;
   text-align: right;
+}
+
+/* The halo has balanced optical padding around the pixel-font glyphs
+   without adding width to the stat row. */
+.hype-stat::after {
+  content: none;
+  pointer-events: none;
+  position: absolute;
+  inset: 1px -0.22em -1px;
+  border-radius: 2px;
 }
 
 .hype-stat-wrap {
@@ -595,15 +606,37 @@ html[data-theme="light"] .foe-hype-fill {
 }
 
 .hype-stat-wrap.hype-maxed .hype-bar {
-  box-shadow: 0 0 10px 2px rgba(253, 224, 71, 0.75);
+  box-shadow: 0 0 10px 2px var(--hype-flash-color);
   filter: brightness(1.15);
 }
 
+/* The light-mode card track rules otherwise override the full-HYPE glow. */
+html[data-theme="light"] .hype-stat-wrap.hype-maxed .hype-bar {
+  box-shadow: 0 0 10px 2px var(--hype-flash-color);
+}
+
+.hype-stat-wrap.hype-first-dance-flash .hype-stat::after,
+.hype-stat-wrap.hype-maxed-flash .hype-stat::after {
+  content: "";
+}
+
 .hype-stat-wrap.hype-first-dance-flash .hype-bar,
-.hype-stat-wrap.hype-first-dance-flash .hype-stat,
 .hype-stat-wrap.hype-maxed-flash .hype-bar,
+.hype-stat-wrap.hype-first-dance-flash .hype-stat::after,
+.hype-stat-wrap.hype-maxed-flash .hype-stat::after {
+  animation: hype-teach-flash 0.45s ease-out 3;
+  transition: none;
+}
+
+/* Keep the third peak lit as the full meter settles into its steady glow.
+   This avoids an apparent fourth bar pulse when the flash class is removed. */
+.hype-stat-wrap.hype-maxed-flash .hype-bar {
+  animation: hype-settle-flash 1.35s ease-out 1 both;
+}
+
+.hype-stat-wrap.hype-first-dance-flash .hype-stat,
 .hype-stat-wrap.hype-maxed-flash .hype-stat {
-  animation: hype-teach-flash 0.45s ease-out 1;
+  animation: hype-label-flash 0.45s ease-out 3;
   transition: none;
 }
 
@@ -1034,12 +1067,32 @@ html[data-theme="light"] .damage-pop.hype-pop {
 @keyframes hype-teach-flash {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(253, 224, 71, 0);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 12px 2px var(--hype-flash-color);
+  }
+}
+
+@keyframes hype-settle-flash {
+  0%, 33.3333%, 66.6667% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  16.6667%, 50%, 83.3333% {
+    box-shadow: 0 0 12px 2px var(--hype-flash-color);
+  }
+  100% {
+    box-shadow: 0 0 10px 2px var(--hype-flash-color);
+  }
+}
+
+@keyframes hype-label-flash {
+  0%,
+  100% {
     color: inherit;
     text-shadow: none;
   }
   50% {
-    box-shadow: 0 0 12px 2px rgba(253, 224, 71, 0.75);
     color: var(--hype-maxed-text);
     text-shadow: var(--hype-maxed-glow);
   }

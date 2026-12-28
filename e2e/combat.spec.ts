@@ -93,7 +93,7 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
   });
 
   for (const motion of ["no-preference", "reduce"] as const) {
-    test(`both sides pulse once on first gain and every refill to max HYPE (${motion})`, async ({ page }) => {
+    test(`both sides pulse three times on first gain and first full HYPE (${motion})`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: motion });
       await startFreshRun(page);
       const player = page.locator("#player-hype-wrap");
@@ -106,9 +106,9 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
           (window as unknown as { hypeAnimations: string[] }).hypeAnimations = events;
           const listener = (event: Event) => {
             const animation = event as AnimationEvent;
-            if (animation.animationName !== "hype-teach-flash") return;
+            if (!["hype-teach-flash", "hype-label-flash", "hype-settle-flash"].includes(animation.animationName)) return;
             const target = animation.target as Element;
-            const style = getComputedStyle(target);
+            const style = getComputedStyle(target, animation.pseudoElement || null);
             events.push(`${target.closest(".hype-stat-wrap")?.id}:${style.animationIterationCount}:${style.animationDuration}`);
           };
           document.addEventListener("animationstart", listener);
@@ -118,10 +118,14 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
         await expect(page.locator("#player-buff")).toHaveText(`HYPE ${playerHype}/5`);
         await expect(page.locator("#foe-buff")).toHaveText(`HYPE ${foeHype}/5`);
         await expect(dance).toBeEnabled();
-        await expect(player).not.toHaveClass(/hype-(maxed|first-dance)-flash/, { timeout: 1200 });
-        await expect(foe).not.toHaveClass(/hype-(maxed|first-dance)-flash/, { timeout: 1200 });
+        await expect(player).not.toHaveClass(/hype-(maxed|first-dance)-flash/, { timeout: 1800 });
+        await expect(foe).not.toHaveClass(/hype-(maxed|first-dance)-flash/, { timeout: 1800 });
         const events = await page.evaluate(() => (window as unknown as { hypeAnimations: string[] }).hypeAnimations);
-        const expected = motion === "reduce" ? [] : sides.flatMap(side => Array(2).fill(`${side}-hype-wrap:1:0.45s`));
+        const expected = motion === "reduce" ? [] : sides.flatMap(side => {
+          const full = (side === "player" ? playerHype : foeHype) === 5;
+          const common = `${side}-hype-wrap:3:0.45s`;
+          return [common, common, full ? `${side}-hype-wrap:1:1.35s` : common];
+        });
         expect(events.sort()).toEqual(expected.sort());
         if (playerHype === 5) await expect(player).toHaveClass(/hype-maxed/);
         if (foeHype === 5) await expect(foe).toHaveClass(/hype-maxed/);
@@ -143,7 +147,11 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
       await observeDance(both, 5, 5, []);
       await patchSaveSnapshot(page, { hypeLevel: 4, foeHypeLevel: 4 });
       await reloadAfterSavePatch(page);
-      await observeDance(both, 5, 5, ["player", "foe"]);
+      // A refill after the first full meter must stay steady.
+      await observeDance(both, 5, 5, []);
+      await patchSaveSnapshot(page, { hypeLevel: 0, foeHypeLevel: 0 });
+      await reloadAfterSavePatch(page);
+      await observeDance(both, 1, 1, []);
     });
   }
 

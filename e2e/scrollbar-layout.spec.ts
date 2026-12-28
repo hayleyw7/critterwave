@@ -10,19 +10,26 @@ async function expectScrollbar(page: Page, selector: string) {
   const track = page.locator(selector);
   await expect(track).toBeVisible();
   await expect(track).toHaveAttribute('role', 'scrollbar');
-  const { width, thumbWidth, thumbHeight, rightGap, borderWidth, color, standardColor } = await track.evaluate(element => {
+  const { width, thumbWidth, thumbHeight, rightGap, borderWidth, color, standardColor, trackColor, theme } = await track.evaluate(element => {
     const thumb = element.querySelector('.retro-scrollbar-thumb')!;
     const t = element.getBoundingClientRect();
     const b = thumb.getBoundingClientRect();
-    return { width:t.width, thumbWidth:b.width, thumbHeight:b.height, rightGap:t.right-b.right, borderWidth:getComputedStyle(element).borderRightWidth, color:getComputedStyle(thumb).backgroundColor, standardColor:getComputedStyle(element).getPropertyValue('--scrollbar-thumb').trim() };
+    return { width:t.width, thumbWidth:b.width, thumbHeight:b.height, rightGap:t.right-b.right, borderWidth:getComputedStyle(element).borderRightWidth, color:getComputedStyle(thumb).backgroundColor, trackColor: getComputedStyle(element).backgroundColor, theme: document.documentElement.dataset.theme, standardColor:getComputedStyle(element).getPropertyValue('--scrollbar-thumb').trim() };
   });
   expect(width).toBeGreaterThanOrEqual(24);
   expect(thumbWidth).toBeGreaterThanOrEqual(24);
   expect(thumbHeight).toBeGreaterThanOrEqual(44);
   expect(rightGap).toBeCloseTo(0, 1);
   expect(borderWidth).toBe('0px');
-  expect(color).toBe('rgb(139, 111, 196)');
-  expect(standardColor.toLowerCase()).toBe('#8b6fc4');
+  expect(color).toBe(theme === 'light' ? 'rgb(90, 61, 138)' : 'rgb(139, 111, 196)');
+  expect(standardColor.toLowerCase()).toBe(theme === 'light' ? '#5a3d8a' : '#8b6fc4');
+  expect(trackColor).toBe(theme === 'light' ? 'rgb(201, 184, 232)' : 'rgb(30, 16, 51)');
+  const luminance = (rgb: string) => (rgb.match(/\d+/g) ?? []).map(Number).map(v => {
+    const n = v / 255;
+    return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  }).reduce((total, v, i) => total + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+  const a = luminance(color), b = luminance(trackColor);
+  expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(3);
 }
 
 async function touchDragToBottom(page: Page, trackSelector: string, listSelector: string) {
