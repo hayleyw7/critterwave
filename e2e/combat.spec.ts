@@ -390,3 +390,37 @@ for (const theme of ["light", "dark"] as const) {
     });
   }
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`HYPE pops above either critter match the theme's HYPE highlight (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await startFreshRun(page);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator(`input[name="game-theme"][value="${theme}"]`).check();
+    await page.keyboard.press("Escape");
+    const pops = await page.evaluate(async () => {
+      const { showDamagePop } = await import(new URL("/js/game/animations.js", location.href).href);
+      const layer = document.getElementById("damage-layer")!;
+      showDamagePop("hero", "HYPE", "hype");
+      showDamagePop("foe", "HYPE", "hype");
+      showDamagePop("hero", "+3", "heal");
+      showDamagePop("foe", "-3", "damage");
+      return Array.from(layer.querySelectorAll(".damage-pop")).map(pop => ({
+        text: pop.textContent,
+        color: getComputedStyle(pop).color,
+        shadow: getComputedStyle(pop).textShadow,
+        left: (pop as HTMLElement).style.left,
+      }));
+    });
+    const expectedColor = theme === "light" ? "rgb(99, 38, 169)" : "rgb(250, 204, 21)";
+    const expectedGlow = theme === "light" ? "rgba(176, 107, 255, 0.9)" : "rgba(250, 204, 21, 0.9)";
+    expect(pops.slice(0, 2).map(pop => pop.text)).toEqual(["HYPE", "HYPE"]);
+    for (const pop of pops.slice(0, 2)) {
+      expect(pop.color).toBe(expectedColor);
+      expect(pop.shadow).toContain(expectedGlow);
+    }
+    expect(pops[0].left).not.toBe(pops[1].left);
+    expect(pops[2].color).not.toBe(expectedColor);
+    expect(pops[3].color).not.toBe(expectedColor);
+  });
+}

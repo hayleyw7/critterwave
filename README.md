@@ -54,7 +54,7 @@ Hints teach the four actions during your first run (each dismisses after you use
 | **After a wasted heal** (or wave 12+ at full HP with 0 hype) | **Dance** outline + tooltip: *Dance may add HYPE · makes hits stronger, for you and/or the foe.* |
 | **Lethal HP** (foe’s hit would KO you) | **Run** outline + tooltip: *Run away · skip this foe permanently, heal a little, and lose all HYPE.* |
 
-Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing. Entering lethal HP range pulses twice, then the health bar retains a steady warning outline until safe.
+Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing. HYPE pops match the light-mode violet and dark-mode gold highlights. Entering lethal HP range pulses twice, then the health bar retains a steady warning outline until safe.
 
 ## Footer
 

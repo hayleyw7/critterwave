@@ -1074,10 +1074,10 @@ html[data-theme="light"] .damage-pop.heal-pop {
 }
 
 html[data-theme="light"] .damage-pop.hype-pop {
-  color: var(--color-yellow-700);
+  color: var(--hype-maxed-text);
   text-shadow:
     2px 2px 0 var(--damage-shadow),
-    0 0 8px color-mix(in srgb, var(--color-yellow-700) 55%, transparent);
+    0 0 8px var(--hype-flash-color);
 }
 
 @keyframes damage-float {
