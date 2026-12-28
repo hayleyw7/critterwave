@@ -98,6 +98,14 @@
   white-space: nowrap;
 }
 
+html[data-theme="light"] .level-up-pop {
+  color: var(--hype-maxed-text);
+  text-shadow:
+    2px 2px 0 var(--damage-shadow),
+    0 0 12px var(--hype-flash-color),
+    0 0 24px color-mix(in srgb, var(--hype-flash-color) 50%, transparent);
+}
+
 @keyframes level-up-hero-pop {
   0% {
     opacity: 1;

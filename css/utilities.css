@@ -56,7 +56,7 @@ html[data-reduced-motion] {
 
   .hype-stat-wrap.hype-first-dance-flash .hype-bar {
     animation: none;
-    box-shadow: 0 0 0 2px var(--hype-steady-outline);
+    box-shadow: 0 0 10px 2px var(--hype-flash-color);
   }
 
   .hype-stat-wrap.hype-first-dance-flash .hype-stat {
@@ -68,11 +68,6 @@ html[data-reduced-motion] {
   .hype-stat-wrap.hype-maxed-flash .hype-bar,
   .hype-stat-wrap.hype-maxed-flash .hype-stat {
     animation: none;
-  }
-
-  .hype-stat-wrap.hype-maxed .hype-bar {
-    box-shadow: 0 0 0 2px var(--hype-steady-outline);
-    filter: brightness(1.15);
   }
 
   .hype-stat-wrap.hype-maxed .hype-stat {
@@ -102,9 +97,4 @@ html[data-reduced-motion] {
 
 .hidden {
   display: none !important;
-}
-
-/* Match the more specific light-mode full meter without animating it. */
-html[data-theme="light"][data-reduced-motion] .hype-stat-wrap.hype-maxed .hype-bar {
-  box-shadow: 0 0 0 2px var(--hype-steady-outline);
 }

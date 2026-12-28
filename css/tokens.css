@@ -130,7 +130,7 @@
   --meta-btn-hover-bg: var(--cmd-hover);
   --teach-popup-text: var(--color-yellow-50);
   --teach-popup-border: var(--color-yellow-300);
-  --teach-popup-bg: color-mix(in srgb, var(--highlight) 44%, var(--cmd-bg));
+  --teach-popup-bg: color-mix(in srgb, var(--highlight) 32%, var(--cmd-bg));
   --teach-popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(253, 224, 71, 0.35);
   --restart-text: var(--teach-popup-text);
   --restart-border: var(--teach-popup-border);
@@ -146,7 +146,6 @@
   --hint-flash-dance-text: var(--color-purple-50);
   --hype-maxed-text: var(--gold);
   --hype-flash-color: rgba(253, 224, 71, 0.75);
-  --hype-steady-outline: var(--hint-flash-border);
   --hype-maxed-glow: 0 0 8px rgba(253, 224, 71, 0.85);
   --focus-ring: var(--color-white);
   --hp-inset-shadow: var(--color-purple-980);
@@ -249,7 +248,7 @@ html[data-theme="light"] {
   --meta-btn-border: var(--cmd-border);
   --meta-btn-hover-bg: var(--cmd-hover);
   /* Light tints in dark popups → dark shades in same families on light popups */
-  --teach-popup-text: color-mix(in srgb, var(--highlight) 38%, var(--text));
+  --teach-popup-text: color-mix(in srgb, var(--highlight) 25%, var(--text));
   --teach-popup-border: var(--color-yellow-300);
   --teach-popup-bg: color-mix(in srgb, var(--highlight) 36%, var(--cmd-bg));
   --teach-popup-shadow: 0 4px 16px rgba(90, 61, 138, 0.18), 0 0 12px rgba(253, 224, 71, 0.35);
@@ -265,7 +264,6 @@ html[data-theme="light"] {
   --setup-select-glow: rgba(253, 224, 71, 0.45);
   --hype-maxed-text: #6326a9;
   --hype-flash-color: rgba(176, 107, 255, 0.9);
-  --hype-steady-outline: var(--hype-maxed-text);
   --hype-maxed-glow: 0 0 8px rgba(176, 107, 255, 0.7);
   --focus-ring: var(--color-yellow-300);
   --hp-inset-shadow: var(--panel-edge);

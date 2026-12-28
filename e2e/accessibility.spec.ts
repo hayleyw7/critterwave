@@ -182,7 +182,7 @@ test("footer button hover keeps the normal background and keyboard focus remains
   await expect(restart).toHaveCSS("outline-style", "solid");
 });
 
-test("full HYPE has a readable violet light-mode glow and steady reduced-motion outline on both cards", async ({ page }) => {
+test("full HYPE has a readable violet light-mode glow and identical static reduced-motion glow on both cards", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
   await startFreshRun(page, { name: "Moonberry" });
   await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -238,6 +238,44 @@ test("full HYPE has a readable violet light-mode glow and steady reduced-motion 
   await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "");
   for (const side of ["player", "foe"]) {
     const bar = page.locator(`#${side}-hype-bar`);
-    await expect(bar).toHaveCSS("box-shadow", "rgb(99, 38, 169) 0px 0px 0px 2px");
+    await expect(bar).toHaveCSS("box-shadow", "rgba(176, 107, 255, 0.9) 0px 0px 10px 2px");
   }
 });
+
+for (const theme of ["light", "dark"] as const) {
+  test(`tutorial popup text has strong contrast while preserving the yellow outline (${theme})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startFreshRun(page, { name: "Moonberry" });
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator(`input[name="game-theme"][value="${theme}"]`).check();
+    await page.keyboard.press("Escape");
+    await patchSaveSnapshot(page, {
+      player: { hp: 1 },
+      combatHints: { dismissedAttackHint: true, dismissedDanceHint: true },
+    });
+    await reloadAfterSavePatch(page);
+    const popup = page.locator("#cmd-run-teach");
+    await expect(popup).toBeVisible();
+    const reading = await popup.evaluate(el => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext("2d")!;
+      const luminance = (color: string) => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(channel => {
+          const v = channel / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const style = getComputedStyle(el);
+      const fg = luminance(style.color);
+      const bg = luminance(style.backgroundColor);
+      return { ratio: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05), border: style.borderColor };
+    });
+    expect(reading.ratio).toBeGreaterThanOrEqual(6);
+    expect(reading.border).toBe("rgb(253, 224, 71)");
+  });
+}
