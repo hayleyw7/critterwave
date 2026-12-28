@@ -2,6 +2,32 @@ import { expect, test, type Page } from "@playwright/test";
 import { patchSaveSnapshot, reloadAfterSavePatch } from "./helpers/save.js";
 import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers/index.js";
 
+for (const theme of ["light", "dark"] as const) {
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`level-up notice follows the theme and motion preference (${theme}, ${motion})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: motion });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await startFreshRun(page);
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.locator(`input[name="game-theme"][value="${theme}"]`).check();
+      await page.getByRole("button", { name: "Close settings" }).click();
+      await patchSaveSnapshot(page, { wave: 6, foe: { hp: 1 }, combatHints: { dismissedAttackHint: true } });
+      await reloadAfterSavePatch(page);
+      await expect(page.locator("#player-level")).toHaveText("2");
+      await page.getByRole("button", { name: "Attack", exact: true }).click();
+      const notice = page.locator(".level-up-pop");
+      await expect(notice).toHaveText("Level 3");
+      await expect(notice).toHaveCSS("color", theme === "light" ? "rgb(99, 38, 169)" : "rgb(250, 204, 21)");
+      await expect(notice).toHaveCSS("animation-name", motion === "reduce" ? "none" : "level-up-hero-pop");
+      expect(await notice.evaluate(el => getComputedStyle(el).textShadow)).toContain(
+        theme === "light" ? "rgba(176, 107, 255, 0.9)" : "rgba(250, 204, 21, 0.95)"
+      );
+      await expect(notice).toHaveCount(0);
+      await expect(page.locator("#player-level")).toHaveText("3");
+    });
+  }
+}
+
 test.describe("combat hints — button glow", () => {
   test("setup shows attack goal; attack outline until first strike", async ({ page }) => {
     await page.goto("/");

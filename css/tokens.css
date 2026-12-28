@@ -130,7 +130,7 @@
   --meta-btn-hover-bg: var(--cmd-hover);
   --teach-popup-text: var(--color-yellow-50);
   --teach-popup-border: var(--color-yellow-300);
-  --teach-popup-bg: color-mix(in srgb, var(--highlight) 44%, var(--cmd-bg));
+  --teach-popup-bg: color-mix(in srgb, var(--highlight) 32%, var(--cmd-bg));
   --teach-popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 12px rgba(253, 224, 71, 0.35);
   --restart-text: var(--teach-popup-text);
   --restart-border: var(--teach-popup-border);
@@ -146,9 +146,13 @@
   --hint-flash-dance-text: var(--color-purple-50);
   --hype-maxed-text: var(--gold);
   --hype-flash-color: rgba(253, 224, 71, 0.75);
-  --hype-steady-outline: var(--hint-flash-border);
+  --hp-teach-outline: var(--color-yellow-300);
+  --hp-teach-glow: rgba(253, 224, 71, 0.85);
+  --hp-teach-reduced-glow: rgba(253, 224, 71, 0.75);
+  --action-tutorial-glow-rest: var(--tutorial-glow-rest);
+  --action-tutorial-glow-peak: var(--tutorial-glow-peak);
   --hype-maxed-glow: 0 0 8px rgba(253, 224, 71, 0.85);
-  --focus-ring: var(--color-white);
+  --focus-ring: var(--text);
   --hp-inset-shadow: var(--color-purple-980);
   --hp-bar-depth: inset 0 1px 3px rgba(0, 0, 0, 0.6);
   --sprite-shadow: rgba(0, 0, 0, 0.45);
@@ -248,15 +252,18 @@ html[data-theme="light"] {
   --meta-btn-bg: var(--cmd-bg);
   --meta-btn-border: var(--cmd-border);
   --meta-btn-hover-bg: var(--cmd-hover);
-  /* Light tints in dark popups → dark shades in same families on light popups */
-  --teach-popup-text: color-mix(in srgb, var(--highlight) 38%, var(--text));
+  /* Keep the gold tutorial popup distinct from the light-theme instructional
+     button highlight. The popup remains readable; the button has its own accent. */
+  --teach-popup-text: color-mix(in srgb, var(--highlight) 25%, var(--text));
   --teach-popup-border: var(--color-yellow-300);
   --teach-popup-bg: color-mix(in srgb, var(--highlight) 36%, var(--cmd-bg));
   --teach-popup-shadow: 0 4px 16px rgba(90, 61, 138, 0.18), 0 0 12px rgba(253, 224, 71, 0.35);
-  --hint-flash-border: var(--color-yellow-300);
-  --hint-flash-bg: color-mix(in srgb, var(--highlight) 44%, var(--cmd-bg));
-  --hint-flash-glow: rgba(253, 224, 71, 0.22);
-  --hint-flash-glow-peak: rgba(253, 224, 71, 0.4);
+  --hint-flash-border: var(--hype-maxed-text);
+  --hint-flash-bg: color-mix(in srgb, var(--hype-maxed-text) 16%, var(--cmd-bg));
+  --hint-flash-glow: rgba(176, 107, 255, 0.22);
+  --hint-flash-glow-peak: rgba(176, 107, 255, 0.4);
+  --action-tutorial-glow-rest: rgba(176, 107, 255, 0.32);
+  --action-tutorial-glow-peak: rgba(176, 107, 255, 0.85);
   --hint-flash-glow-radius: 6px;
   --hint-flash-glow-radius-peak: 12px;
   --hint-flash-text: var(--color-rose-900);
@@ -265,9 +272,10 @@ html[data-theme="light"] {
   --setup-select-glow: rgba(253, 224, 71, 0.45);
   --hype-maxed-text: #6326a9;
   --hype-flash-color: rgba(176, 107, 255, 0.9);
-  --hype-steady-outline: var(--hype-maxed-text);
+  --hp-teach-outline: var(--hype-maxed-text);
+  --hp-teach-glow: var(--hype-flash-color);
+  --hp-teach-reduced-glow: var(--hype-flash-color);
   --hype-maxed-glow: 0 0 8px rgba(176, 107, 255, 0.7);
-  --focus-ring: var(--color-yellow-300);
   --hp-inset-shadow: var(--panel-edge);
   --hp-bar-depth: inset 0 1px 2px color-mix(in srgb, var(--panel-edge) 22%, transparent);
   --sprite-shadow: color-mix(in srgb, var(--panel-edge) 28%, transparent);
@@ -283,9 +291,9 @@ html[data-theme="light"] {
   --end-log-bg: color-mix(in srgb, var(--bg-deep) 54%, var(--panel));
   --end-log-border: var(--panel-edge);
   --end-log-marker: var(--text-dim);
-  --restart-text: var(--teach-popup-text);
-  --restart-border: var(--teach-popup-border);
-  --restart-bg: color-mix(in srgb, var(--teach-popup-text) 10%, var(--panel));
+  --restart-text: color-mix(in srgb, var(--highlight) 25%, var(--text));
+  --restart-border: var(--color-yellow-300);
+  --restart-bg: color-mix(in srgb, var(--restart-text) 10%, var(--panel));
   --crt-line: rgba(26, 15, 46, 0.025);
   --stage-floor-top: var(--color-purple-100-light);
   --stage-floor-mid: var(--color-purple-150);

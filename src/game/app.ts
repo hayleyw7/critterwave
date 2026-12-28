@@ -1,5 +1,4 @@
 import { delayedTransitionStatus } from "./transition-status.js";
-import { setBattleLines } from "../lib/battle-log-dom.js";
 import { blockCombatForScreenEnd } from "../lib/combat-gate.js";
 import { attackTeachText } from "../lib/combat-hints.js";
 import { HERO_PICKER_ORDER, heroPickerEmojisForViewport, isMobileHeroPickerViewport, measureHeroPickerColumnCount, resolveHeroPickerEmoji, trimHeroPickerEmojisToFullRows, estimateHeroPickerColumnCount } from "../lib/hero-groups.js";
@@ -9,6 +8,8 @@ import { defeatedVictoryEmojis } from "../lib/victory-defeated.js";
 import { bindHelpDialog, restoreHelpDialog, bindSettingsDialog, closeSettings, openSettings } from "./app-help.js";
 import {
   clearLog,
+  resetBattleAnnouncements,
+  showBattleLines,
   logEndTitle,
   logWaveStart,
   revealBattleLog,
@@ -31,7 +32,7 @@ import {
   toggleGlobalMute,
   unlockAudio,
 } from "./audio.js";
-import { render } from "./presentation.js";
+import { focusResults, render } from "./presentation.js";
 import { bindPanelScrollbar, bindRetroScrollbar } from "../ui/retro-scrollbar.js";
 import {
   bindSetupColorPicker,
@@ -379,7 +380,8 @@ function syncPendingHeroAfterPickerTrim(trimmed: readonly string[]): void {
   for (const btn of el.heroPicker.querySelectorAll<HTMLButtonElement>(".emoji-pick")) {
     const selected = btn.dataset.emoji === next;
     btn.classList.toggle("selected", selected);
-    btn.setAttribute("aria-pressed", String(selected));
+    btn.setAttribute("aria-checked", String(selected));
+    btn.tabIndex = selected ? 0 : -1;
   }
 }
 
@@ -439,7 +441,9 @@ export function buildHeroPicker(): void {
     btn.dataset.emoji = hero.emoji;
     btn.dataset.label = hero.label;
     btn.setAttribute("aria-label", hero.label);
-    btn.setAttribute("aria-pressed", String(hero.emoji === gameState.pendingHeroEmoji));
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", String(hero.emoji === gameState.pendingHeroEmoji));
+    btn.tabIndex = hero.emoji === gameState.pendingHeroEmoji ? 0 : -1;
     const glyph = document.createElement("span");
     glyph.className = "emoji-pick-glyph";
     glyph.setAttribute("aria-hidden", "true");
@@ -449,18 +453,34 @@ export function buildHeroPicker(): void {
       btn.classList.add("selected");
     }
     btn.addEventListener("click", () => {
-      for (const other of el.heroPicker.querySelectorAll(".emoji-pick")) {
-        other.classList.remove("selected");
-        other.setAttribute("aria-pressed", "false");
+      if (gameState.pendingHeroEmoji === hero.emoji) return;
+      for (const other of el.heroPicker.querySelectorAll<HTMLButtonElement>(".emoji-pick")) {
+        const selected = other === btn;
+        other.classList.toggle("selected", selected);
+        other.setAttribute("aria-checked", String(selected));
+        other.tabIndex = selected ? 0 : -1;
       }
-      btn.classList.add("selected");
-      btn.setAttribute("aria-pressed", "true");
-        gameState.pendingHeroEmoji = hero.emoji;
-        gameState.pendingHeroLabel = hero.label;
-        updateSetupStartButton();
-        persistSetupDraft();
-      });
-      grid.appendChild(btn);
+      gameState.pendingHeroEmoji = hero.emoji;
+      gameState.pendingHeroLabel = hero.label;
+      updateSetupStartButton();
+      persistSetupDraft();
+    });
+    btn.addEventListener("keydown", (event) => {
+      const choices = Array.from(grid.querySelectorAll<HTMLButtonElement>(".emoji-pick"));
+      const index = choices.indexOf(btn);
+      let next: number;
+      switch (event.key) {
+        case "ArrowRight": case "ArrowDown": next = (index + 1) % choices.length; break;
+        case "ArrowLeft": case "ArrowUp": next = (index - 1 + choices.length) % choices.length; break;
+        case "Home": next = 0; break;
+        case "End": next = choices.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      choices[next]?.focus();
+      choices[next]?.click();
+    });
+    grid.appendChild(btn);
   }
 
   syncPendingHeroAfterPickerTrim(trimmed);
@@ -483,6 +503,7 @@ export function updateSetupSubtitle(): void {
 }
 
 export function showSetup(): void {
+  resetBattleAnnouncements();
   syncBgmForPhase("setup");
   const save = loadSave();
   closeHeroColorPopup();
@@ -704,7 +725,7 @@ export async function beginGame(): Promise<void> {
     if (gameState.battleLogHistory.length === 0) {
       logWaveStart();
     }
-    setBattleLines(el.battleText, [
+    showBattleLines([
       { text: "Welcome back — your run was restored.", kind: "info" },
       {
         text: `It's your turn against ${gameState.foe!.name}!`,
@@ -748,7 +769,7 @@ export async function beginGame(): Promise<void> {
 export function finishBoot(): void {
   requestAnimationFrame(() => {
     document.body.classList.remove("is-booting");
-    if (!el.gameOver.classList.contains("hidden") && !el.gameOver.closest("[inert]")) el.gameOverTag.focus({ preventScroll: true });
+    if (!el.gameOver.classList.contains("hidden") && !el.gameOver.closest("[inert]")) focusResults();
   });
 }
 

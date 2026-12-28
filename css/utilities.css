@@ -47,7 +47,7 @@ html[data-reduced-motion] {
   .command-menu .cmd.cmd-hint-flash {
     animation: none;
     border-color: var(--hint-flash-border) !important;
-    box-shadow: inset 0 0 0 2px var(--hint-flash-border), 0 0 4px var(--tutorial-glow-rest);
+    box-shadow: inset 0 0 0 2px var(--hint-flash-border), 0 0 4px var(--action-tutorial-glow-rest);
   }
 
   .hype-stat::after {
@@ -56,7 +56,7 @@ html[data-reduced-motion] {
 
   .hype-stat-wrap.hype-first-dance-flash .hype-bar {
     animation: none;
-    box-shadow: 0 0 0 2px var(--hype-steady-outline);
+    box-shadow: 0 0 10px 2px var(--hype-flash-color);
   }
 
   .hype-stat-wrap.hype-first-dance-flash .hype-stat {
@@ -70,11 +70,6 @@ html[data-reduced-motion] {
     animation: none;
   }
 
-  .hype-stat-wrap.hype-maxed .hype-bar {
-    box-shadow: 0 0 0 2px var(--hype-steady-outline);
-    filter: brightness(1.15);
-  }
-
   .hype-stat-wrap.hype-maxed .hype-stat {
     color: var(--hype-maxed-text);
     text-shadow: var(--hype-maxed-glow);
@@ -85,26 +80,21 @@ html[data-reduced-motion] {
   .hp-bar.hp-first-wave-heal-flash,
   .hp-bar.hp-first-attack-flash {
     animation: none;
-    outline: 2px solid var(--hint-flash-border);
+    outline: 2px solid var(--hp-teach-outline);
     outline-offset: 1px;
     box-shadow:
       inset 0 0 0 1px var(--hp-inset-shadow),
       var(--hp-bar-depth),
-      0 0 8px 2px rgba(253, 224, 71, 0.75);
+      0 0 8px 2px var(--hp-teach-reduced-glow);
   }
 
   .setup-name-input.setup-name-teach-flash {
     animation: none;
     border-color: var(--setup-select-border);
-    box-shadow: 0 0 0 2px var(--setup-select-glow), 0 0 4px var(--tutorial-glow-rest);
+    box-shadow: 0 0 0 2px var(--setup-select-glow), 0 0 4px var(--action-tutorial-glow-rest);
   }
 }
 
 .hidden {
   display: none !important;
-}
-
-/* Match the more specific light-mode full meter without animating it. */
-html[data-theme="light"][data-reduced-motion] .hype-stat-wrap.hype-maxed .hype-bar {
-  box-shadow: 0 0 0 2px var(--hype-steady-outline);
 }

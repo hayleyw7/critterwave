@@ -262,6 +262,11 @@ html[data-theme="light"] .character-setup {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--setup-control-border-focus) 35%, transparent);
 }
 
+.setup-name-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .emoji-pick {
   cursor: pointer;
   box-sizing: border-box;
@@ -275,6 +280,10 @@ html[data-theme="light"] .character-setup {
   align-items: center;
   justify-content: center;
   transition: border-color 0.1s, background 0.1s;
+}
+
+.emoji-pick:focus-visible {
+  outline-offset: -3px;
 }
 
 .emoji-pick:hover {

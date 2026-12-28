@@ -25,6 +25,8 @@ import { clickFooterMenuButton } from "./helpers/app.js";
     await expect(page.locator("#confirm-overlay")).toBeHidden();
     await expect(page.locator(".records-stat-label--long").first()).toBeHidden();
     await expect(page.locator(".records-stat-label--short").first()).toBeVisible();
+    // The compact label must also be exposed to assistive technologies.
+    expect(await page.locator(".records-stats").ariaSnapshot()).toMatch(/Runs\s+\d+/);
   });
 
   test("help modal opens and closes from footer", async ({ page }) => {

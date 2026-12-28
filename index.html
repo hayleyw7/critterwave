@@ -92,10 +92,10 @@
 
           <h3 class="help-section-title">Actions</h3>
           <ul class="help-list">
-            <li><span class="help-term help-action-attack">Attack:</span> Damage foe, then foe attacks.</li>
-            <li><span class="help-term help-action-heal">Heal:</span> Heal yourself, then foe attacks.</li>
-            <li><span class="help-term help-action-dance">Dance:</span> HYPE may increase for you, the foe, or both. Then act again.</li>
-            <li><span class="help-term help-action-run">Run:</span> Escape the current foe, regain a little HP, lose HYPE, and face a new foe.</li>
+            <li><span aria-hidden="true"><span class="help-term help-action-attack">Attack:</span> Damage foe, then foe attacks.</span><span class="sr-only">Attack: Damage foe, then foe attacks.</span></li>
+            <li><span aria-hidden="true"><span class="help-term help-action-heal">Heal:</span> Heal yourself, then foe attacks.</span><span class="sr-only">Heal: Heal yourself, then foe attacks.</span></li>
+            <li><span aria-hidden="true"><span class="help-term help-action-dance">Dance:</span> HYPE may increase for you, the foe, or both. Then act again.</span><span class="sr-only">Dance: HYPE may increase for you, the foe, or both. Then act again.</span></li>
+            <li><span aria-hidden="true"><span class="help-term help-action-run">Run:</span> Escape the current foe, regain a little HP, lose HYPE, and face a new foe.</span><span class="sr-only">Run: Escape the current foe, regain a little HP, lose HYPE, and face a new foe.</span></li>
           </ul>
 
           <h3 class="help-section-title">Studio</h3>
@@ -104,7 +104,7 @@
             <li><a class="help-feedback" href="https://bunhouselabs.com/critterwave/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy <svg class="help-feedback-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg></a></li>
             <li><a class="help-feedback" href="https://bunhouselabs.com/" target="_blank" rel="noopener noreferrer">More from Bunhouse Labs <svg class="help-feedback-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M13 4h7v7M20 4l-9 9"/><path d="M10 5H5v14h14v-5"/></svg></a></li>
           </ul>
-          <p class="help-version">Version 2.0.3</p>
+          <p class="help-version">Version 2.0.4</p>
         </div>
       </div>
     </div>
@@ -119,34 +119,42 @@
           <fieldset class="settings-row" aria-labelledby="game-theme-label">
             <legend class="help-setting-label" id="game-theme-label">Theme:</legend>
             <div class="settings-choices">
-              <label class="motion-choice motion-light"><input type="radio" name="game-theme" value="light" /> Light</label>
-              <label class="motion-choice motion-dark"><input type="radio" name="game-theme" value="dark" checked /> Dark</label>
-              <label class="motion-choice motion-device"><input type="radio" name="game-theme" value="device" /> Device</label>
+              <label class="motion-choice motion-light"><input type="radio" name="game-theme" value="light" aria-label="Theme Light" /> Light</label>
+              <label class="motion-choice motion-dark"><input type="radio" name="game-theme" value="dark" aria-label="Theme Dark" checked /> Dark</label>
+              <label class="motion-choice motion-device"><input type="radio" name="game-theme" value="device" aria-label="Theme Device" /> Device</label>
             </div>
           </fieldset>
           <fieldset class="settings-row" aria-labelledby="game-motion-label">
             <legend class="help-setting-label" id="game-motion-label">Motion:</legend>
             <div class="settings-choices">
-              <label class="motion-choice motion-on"><input type="radio" name="game-motion" value="on" /> On</label>
-              <label class="motion-choice motion-off"><input type="radio" name="game-motion" value="off" /> Off</label>
-              <label class="motion-choice motion-device"><input type="radio" name="game-motion" value="device" checked /> Device</label>
+              <label class="motion-choice motion-on"><input type="radio" name="game-motion" value="on" aria-label="Motion On" /> On</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-motion" value="off" aria-label="Motion Off" /> Off</label>
+              <label class="motion-choice motion-device"><input type="radio" name="game-motion" value="device" aria-label="Motion Device" checked /> Device</label>
+            </div>
+          </fieldset>
+          <fieldset class="settings-row" aria-labelledby="game-contrast-label">
+            <legend class="help-setting-label" id="game-contrast-label">Contrast:</legend>
+            <div class="settings-choices">
+              <label class="motion-choice motion-on"><input type="radio" name="game-contrast" value="on" aria-label="Contrast On" /> On</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-contrast" value="off" aria-label="Contrast Off" /> Off</label>
+              <label class="motion-choice motion-device"><input type="radio" name="game-contrast" value="device" aria-label="Contrast Device" checked /> Device</label>
             </div>
           </fieldset>
           <h3 class="help-section-title">Audio</h3>
           <fieldset class="settings-row" aria-labelledby="game-music-label">
             <legend class="help-setting-label" id="game-music-label">Music:</legend>
             <div class="settings-choices">
-              <label class="motion-choice motion-high"><input type="radio" name="game-music" value="high" checked /> High</label>
-              <label class="motion-choice motion-low"><input type="radio" name="game-music" value="low" /> Low</label>
-              <label class="motion-choice motion-off"><input type="radio" name="game-music" value="off" /> Off</label>
+              <label class="motion-choice motion-high"><input type="radio" name="game-music" value="high" aria-label="Music High" checked /> High</label>
+              <label class="motion-choice motion-low"><input type="radio" name="game-music" value="low" aria-label="Music Low" /> Low</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-music" value="off" aria-label="Music Off" /> Off</label>
             </div>
           </fieldset>
           <fieldset class="settings-row" aria-labelledby="game-sfx-label">
             <legend class="help-setting-label" id="game-sfx-label">Effects:</legend>
             <div class="settings-choices">
-              <label class="motion-choice motion-high"><input type="radio" name="game-sfx" value="high" checked /> High</label>
-              <label class="motion-choice motion-low"><input type="radio" name="game-sfx" value="low" /> Low</label>
-              <label class="motion-choice motion-off"><input type="radio" name="game-sfx" value="off" /> Off</label>
+              <label class="motion-choice motion-high"><input type="radio" name="game-sfx" value="high" aria-label="Effects High" checked /> High</label>
+              <label class="motion-choice motion-low"><input type="radio" name="game-sfx" value="low" aria-label="Effects Low" /> Low</label>
+              <label class="motion-choice motion-off"><input type="radio" name="game-sfx" value="off" aria-label="Effects Off" /> Off</label>
             </div>
           </fieldset>
           <h3 class="help-section-title">Data</h3>
@@ -163,7 +171,7 @@
           </h2>
           <p class="setup-subtitle" id="setup-subtitle"></p>
           <div class="emoji-picker-scroll">
-            <div class="emoji-picker retro-scroll-content" id="hero-picker" role="group" aria-label="Which critter are you?"></div>
+            <div class="emoji-picker retro-scroll-content" id="hero-picker" role="radiogroup" aria-label="Which critter are you?"></div>
             <div class="retro-scrollbar" id="hero-picker-scrollbar" role="scrollbar" aria-label="Critter picker scroll position" aria-controls="hero-picker" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden>
               <span class="retro-scrollbar-thumb" aria-hidden="true"></span>
             </div>
@@ -281,12 +289,12 @@
                       <span class="stat-mini">ATK <span id="player-attack">5</span></span>
                     </div>
                     <div class="hype-stat-wrap" id="player-hype-wrap">
-                      <span class="stat-mini hype-stat" id="player-buff" aria-label="HYPE level">HYPE 0/5</span>
+                      <span class="stat-mini hype-stat" id="player-buff" aria-hidden="true">HYPE 0/5</span>
                       <div
                         class="hype-bar"
                         id="player-hype-bar"
                         role="progressbar"
-                        aria-label="HYPE meter"
+                        aria-label="Player HYPE meter"
                         aria-valuemin="0"
                         aria-valuemax="5"
                         aria-valuenow="0"
@@ -339,7 +347,7 @@
                       <span class="stat-mini">ATK <span id="foe-attack">3</span></span>
                     </div>
                     <div class="hype-stat-wrap" id="foe-hype-wrap">
-                      <span class="stat-mini hype-stat" id="foe-buff" aria-label="Foe HYPE level">HYPE 0/5</span>
+                      <span class="stat-mini hype-stat" id="foe-buff" aria-hidden="true">HYPE 0/5</span>
                       <div
                         class="hype-bar"
                         id="foe-hype-bar"
@@ -369,9 +377,10 @@
 
         <div class="action-panel">
           <div class="dialog-box">
-            <p class="battle-text" id="battle-text" role="status" aria-live="polite">
+            <p class="battle-text" id="battle-text" aria-live="off">
               What will you do?
             </p>
+            <div class="sr-only" id="battle-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
           </div>
 
           <nav class="command-menu" id="actions" aria-label="Combat actions">
@@ -403,7 +412,7 @@
           ></div>
           <div class="game-over-panel">
             <p class="victory-trophy" id="victory-trophy" aria-hidden="true">🏆</p>
-            <p class="game-over-tag" id="game-over-tag" tabindex="-1">GAME OVER</p>
+            <p class="game-over-tag" id="game-over-tag" role="heading" aria-level="2" tabindex="-1">GAME OVER</p>
             <p id="game-over-summary"></p>
             <details class="game-over-log">
               <summary>Battle Log</summary>
@@ -446,9 +455,9 @@
             <span class="records-stat-label">Wins</span>
             <span class="records-stat-value" id="stat-wins">0</span>
           </span>
-          <span class="records-stat" aria-label="Runs Played">
+          <span class="records-stat">
             <span class="records-stat-label records-stat-label--long">Runs Played</span>
-            <span class="records-stat-label records-stat-label--short" aria-hidden="true">Runs</span>
+            <span class="records-stat-label records-stat-label--short">Runs</span>
             <span class="records-stat-value" id="stat-runs">0</span>
           </span>
         </div>
@@ -469,6 +478,6 @@
       </footer>
     </div>
 
-    <script type="module" src="js/game.js?v=1798441579616"></script>
+    <script type="module" src="js/game.js?v=1798480748832"></script>
   </body>
 </html>

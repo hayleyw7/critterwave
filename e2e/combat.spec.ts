@@ -155,6 +155,34 @@ import { clearSave, clickCombatRun, startFreshRun, STORAGE_KEY } from "./helpers
     });
   }
 
+  for (const theme of ["light", "dark"] as const) {
+    test(`full HYPE retains the same static glow in reduced motion (${theme})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await startFreshRun(page);
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.locator(`input[name="game-theme"][value="${theme}"]`).check();
+      await page.getByRole("button", { name: "Close settings" }).click();
+      await patchSaveSnapshot(page, { hypeLevel: 5, foeHypeLevel: 5 });
+      await reloadAfterSavePatch(page);
+      const bars = page.locator(".hype-stat-wrap.hype-maxed .hype-bar");
+      await expect(bars).toHaveCount(2);
+      const glow = theme === "light" ? "rgba(176, 107, 255, 0.9)" : "rgba(253, 224, 71, 0.75)";
+      const getStyles = () => bars.evaluateAll(elements => elements.map(el => {
+        const style = getComputedStyle(el);
+        return { boxShadow: style.boxShadow, filter: style.filter, animationName: style.animationName };
+      }));
+      const normalStyles = await getStyles();
+      for (const style of normalStyles) {
+        expect(style.boxShadow).toContain(glow);
+        expect(style.boxShadow).toContain("0px 0px 10px 2px");
+        expect(style.animationName).toBe("none");
+      }
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "");
+      expect(await getStyles()).toEqual(normalStyles);
+    });
+  }
+
   test("run away keeps wave and shows next foe", async ({ page }) => {
     await startFreshRun(page);
     const waveBefore = await page.locator("#wave-banner").textContent();

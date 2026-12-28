@@ -1,5 +1,4 @@
 import { formatDanceHypeTail, getPlayerHypeGain, getFoeHypeGain, pickRandomDanceOpener, pickRandomDanceResponse, pickFirstDanceResponse, resetDancePicker } from "../content/dance-responses.js";
-import { setBattleLines } from "../lib/battle-log-dom.js";
 import { beginAwaitingFoeResponse, blockCombatForScreenEnd, canUseCombatActions as canUseCombatActionsGate, finishCombatAction as finishCombatActionGate, foeFollowUpDelayMs, FOE_FOLLOW_UP_DELAY_MS, isFollowUpTimerStale, resetCombatGate, tryLockCombat as tryLockCombatGate, type CombatGateState } from "../lib/combat-gate.js";
 import { createCombatHintsState, deferDanceHintAfterRun, maybeArmDanceHintForWave, onNextFoeForHints, onVictoryForHints, recordAttackForHints, recordDanceForHints, recordHealForHints, recordPlayerDamageForHints, tryCelebrateFirstWaveVictoryHeal, recordRunForHints } from "../lib/combat-hints.js";
 import { DEFEAT_VERBS, applyPlayerHealRoll, healHpAfterWaveVictory, hypeHeadroom, isLevelBandFinale, advanceFoeQueueAfterFlee, advanceFoeQueueAfterVictory, buildInitialFoeQueue, nextDefeatVerb as advanceDefeatVerb, playerLevelForWave, randomDamage } from "../lib/game-logic.js";
@@ -13,6 +12,9 @@ import { persist, getSnapshot, loadSave, withSaveMeta } from "./persistence.js";
 import { applyFoeColorTheme, pickNextFoeColor } from "./colors.js";
 import {
   clearLog,
+  silenceBattleAnnouncements,
+  cancelPendingBattleAnnouncement,
+  showBattleLines,
   formatFoeInText,
   logBattleLines,
   logDanceLines,
@@ -80,6 +82,8 @@ export function lockCombat(): number | null {
     return null;
   }
   applyCombatGateState(locked.state);
+  // A newly accepted action supersedes any previous result that has not been announced.
+  cancelPendingBattleAnnouncement();
   return locked.generation;
 }
 
@@ -93,7 +97,7 @@ export function playNextFoeReveal(
   secondary: { text: string; kind: "foe" }
 ): void {
   applyFoeColorTheme(gameState.foeColorTheme);
-  setBattleLines(el.battleText, [primary, secondary]);
+  showBattleLines([primary, secondary]);
   revealBattleLog();
   render();
   playFoeEntrance();
@@ -118,7 +122,8 @@ export async function transitionToNextWave(
       "player",
       "Run",
       gameState.turn,
-      `You run away from ${previousFoeName}.`
+      `You run away from ${previousFoeName}.`,
+      false
     );
   } else if (!(transition === "defeat" && knownDefeatVerb)) {
     const actionText =
@@ -131,7 +136,8 @@ export async function transitionToNextWave(
       "player",
       transition === "flee" ? "Run" : "Attack",
       gameState.turn,
-      transition === "flee" ? `You run away from ${previousFoeName}.` : actionText
+      transition === "flee" ? `You run away from ${previousFoeName}.` : actionText,
+      false
     );
   }
 
@@ -289,7 +295,7 @@ export function startWave(): void {
   gameState.combatHints = maybeArmDanceHintForWave(gameState.combatHints, gameState.wave);
   applyFoeColorTheme(gameState.foeColorTheme);
   logWaveStart();
-  setBattleLines(el.battleText, [{ text: `${gameState.foe.name} appears!`, kind: "foe" }]);
+  showBattleLines([{ text: `${gameState.foe.name} appears!`, kind: "foe" }]);
   revealBattleLog();
   render();
   playFoeEntrance();
@@ -363,6 +369,7 @@ export function updateRecordsOnVictory(): void {
 }
 
 export function endGame(): void {
+  silenceBattleAnnouncements();
   stopVictoryCelebration(el.victoryEmojiLayer);
   sfxGameOver();
   syncBgmForPhase("gameover");
@@ -376,6 +383,7 @@ export function endGame(): void {
 }
 
 export function winCampaign(): void {
+  silenceBattleAnnouncements();
   applyCombatGateState(blockCombatForScreenEnd(combatGateState()));
   gameState.phase = "victory";
   sfxVictoryFanfare();
@@ -438,6 +446,7 @@ export function applyFoeCounterAttack(): number | null {
 
   const hit = rollDamage(getEffectiveFoeAttack());
   gameState.player.hp = Math.max(0, gameState.player.hp - hit);
+  if (gameState.player.hp === 0) silenceBattleAnnouncements();
   if (hit > 0) {
     const damageHint = recordPlayerDamageForHints(gameState.combatHints);
     gameState.combatHints = damageHint.flags;
@@ -543,7 +552,8 @@ export function onAttack(): void {
       "player",
       "Attack",
       actionTurn,
-      `You ${defeatVerb} ${currentFoe.name} with ${hit} damage.`
+      `You ${defeatVerb} ${currentFoe.name} with ${hit} damage.`,
+      false
     );
     render();
     const isFinal = gameState.wave >= getCampaignLength();

@@ -51,6 +51,15 @@ describe("color themes", () => {
     expect(light.panelBg).not.toBe(dark.panelBg);
   });
 
+  it("uses approved darker XP shades only in light mode", () => {
+    const approved = ["#007d43", "#8a6600", "#bd3264", "#0078ad", "#ad5100", "#a61b85"];
+    COLOR_THEMES.forEach((theme, index) => {
+      expect(colorThemeSurfaces(theme, "light").xpFill).toBe(approved[index]);
+      expect(colorThemeSurfaces(theme, "dark").xpFill).toBe(theme.accent);
+      expect(colorThemeSurfaces(theme, "light").accent).toBe(theme.accent);
+    });
+  });
+
   it("keeps fuchsia distinct from rose", () => {
     const fuchsia = getColorTheme("fuchsia");
     const rose = getColorTheme("rose");

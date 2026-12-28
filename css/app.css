@@ -127,7 +127,7 @@
 }
 
 .help-feedback:focus-visible {
-  outline: 2px solid var(--highlight);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -367,6 +367,11 @@ html[data-theme="light"] .help-footer-controls [aria-hidden="true"] {
 .motion-choice:has(input:focus-visible) {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* The surrounding label supplies the keyboard indicator for native radios. */
+.motion-choice input:focus-visible {
+  outline: none;
 }
 
 /* Separate settings, with non-color-dependent native radio states. */

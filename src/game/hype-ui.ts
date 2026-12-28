@@ -81,7 +81,7 @@ export function renderHypeMeter(
 ): void {
   const clamped = clampHype(level);
   label.textContent = formatHypeStatLabel(clamped);
-  label.setAttribute("aria-label", formatHypeAriaLabel(clamped));
+  bar.setAttribute("aria-valuetext", formatHypeAriaLabel(clamped));
   setHpBar(fill, clamped, HYPE_MAX);
   bar.setAttribute("aria-valuenow", String(clamped));
   bar.setAttribute("aria-valuemax", String(HYPE_MAX));

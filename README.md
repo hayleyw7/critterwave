@@ -24,7 +24,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - The victory celebration features only the critters defeated in that run, once each, with larger sprites on desktop
 - **Records persist** in this browser (personal best, wins, and completed runs)
 - Procedural **music and sound effects** with separate High / Low / Off controls
-- **Motion** controls under Settings → Display: On, Off, or Device
+- **Motion and contrast** controls under Settings → Display: On, Off, or Device
 - **Combat hints** on early fights · see [Combat hints](#combat-hints) below
 - **Mid-run save** · refresh and your fight continues (with a “restored” message)
 - Responsive battle screen centered in the available space, with browser safe-area support and single-row LV, ATK, and HYPE stats; short desktop windows scroll instead of clipping
@@ -32,6 +32,18 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 - Settings apply and save immediately when selected
 - Retro **CRT scanlines** · subtle in both light and dark mode
 - Title screen credits Bunhouse Labs
+
+## Accessibility
+
+- **Theme:** Light, Dark, or Device.
+- **Motion:** On, Off, or Device. Steady feedback replaces flashing animations when motion is off.
+- **High contrast:** On, Off, or Device. System forced-colors palettes are respected automatically.
+- **Audio:** Adjust or mute music and sound effects independently.
+- **Screen readers:** Labeled controls, selection states, HP, HYPE, and XP progress indicators, low-health warnings, paced combat announcements, and an expandable battle log. Rapid actions coalesce into the latest result rather than queueing every turn.
+- **Keyboard:** Tab and Shift+Tab navigation, visible focus indicators, arrow-key selection, and focus containment within dialogs.
+- **Touch:** Large touch targets and draggable scrollbars.
+- **Layout:** Resizable desktop windows with scrolling when needed.
+- **Orientation:** Mobile play currently requires portrait orientation.
 
 ## Controls
 
@@ -49,12 +61,12 @@ Hints teach the four actions during your first run (each dismisses after you use
 | When | What you see |
 |------|----------------|
 | **Setup** | Subtitle under “Which critter are you?” · *Defeat all 30 waves to win!* |
-| **First fight** | **Attack** pulses twice, then keeps a steady yellow **outline** until your first strike (no popup) |
+| **First fight** | **Attack** pulses twice, then keeps a steady **outline** until your first strike (no popup) |
 | **Low HP** (~60% or below) | **Heal** outline + tooltip: *Restore HP · foe will hit back.* |
 | **After a wasted heal** (or wave 12+ at full HP with 0 hype) | **Dance** outline + tooltip: *Dance may add HYPE · makes hits stronger, for you and/or the foe.* |
 | **Lethal HP** (foe’s hit would KO you) | **Run** outline + tooltip: *Run away · skip this foe permanently, heal a little, and lose all HYPE.* |
 
-Highlighted buttons pulse twice, then keep a steady outline. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing. HYPE pops match the light-mode violet and dark-mode gold highlights. Entering lethal HP range pulses twice, then the health bar retains a steady warning outline until safe.
+Highlighted buttons pulse twice, then keep a steady outline (purple in light mode and yellow in dark mode). First-time HP highlights use the same theme accent; tutorial popups retain their gold outline in both themes. With motion off, the outline is steady from the start. Hint state is saved with your run. The HYPE label and bar flash together three times on the first gain and first full meter per side; the third full-meter pulse settles into the steady glow, and subsequent full meters glow without flashing. HYPE pops match the light-mode violet and dark-mode gold highlights. Entering lethal HP range pulses twice, then the health bar retains a steady warning outline until safe.
 
 ## Footer
 
@@ -63,6 +75,7 @@ Highlighted buttons pulse twice, then keep a steady outline. With motion off, th
 | **Best / Wins** | Highest number of waves cleared until your first win, then the number of runs completed by defeating all 30 waves. |
 | **Runs Played** | How many runs you’ve finished (game over or victory). |
 | **Settings: Theme** | Light, Dark, or Device switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
+| **Settings: Contrast** | On strengthens contrast in the active theme, Off keeps its normal appearance, and Device follows the browser preference. System forced colors are respected in every setting. |
 | **Settings: Audio** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |
 | **Mute sound** | Silences both channels immediately, showing Off for both in Settings; unmuting restores their prior levels. |
 | **How to Play** | Stats, actions, feedback & questions, more from Bunhouse Labs, and the privacy policy. |
