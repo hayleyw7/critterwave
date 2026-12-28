@@ -153,7 +153,7 @@ export function bindFooterTeachPopupResize(): void {
   }
   gameState.footerTeachPopupResizeBound = true;
   window.addEventListener("resize", syncVisibleFooterTeachPopups);
-  el.gameShell.addEventListener("scroll", syncVisibleFooterTeachPopups);
+  window.addEventListener("scroll", syncVisibleFooterTeachPopups);
 }
 
 export function syncCombatTeachPopups(

@@ -247,22 +247,6 @@
   }
 }
 
-/* On desktop, short windows scroll the page instead of shrinking sections
-   or clipping the game inside a fixed-height shell. */
-@media (min-width: 616px), (hover: hover) and (pointer: fine) {
-  .game-shell {
-    max-height: none;
-    overflow-y: visible;
-  }
-}
-
-/* Embedded stores can disable the frame scrollbar. The complete game scrolls
-   inside the frame instead, without compressing or hiding its controls. */
-html[data-embedded] .game-shell {
-  max-height: 100dvh;
-  overflow-y: auto;
-}
-
 /* Honor the device's contrast preferences without changing the normal themes. */
 @media (forced-colors: none) {
   html[data-theme][data-high-contrast] {

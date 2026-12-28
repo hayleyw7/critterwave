@@ -800,7 +800,6 @@ export async function init(): Promise<void> {
   bindHelpDialog();
   bindRetroScrollbar(el.gameOverBattleLog, document.getElementById("game-over-log-scrollbar"), el.gameOverLog);
   bindRetroScrollbar(el.heroPicker, document.getElementById("hero-picker-scrollbar"));
-  bindPanelScrollbar(el.gameShell, "Game scroll position", "game-shell");
   bindPanelScrollbar(el.helpPanel, "Help scroll position", "help-panel");
   bindPanelScrollbar(el.settingsPanel, "Settings scroll position", "settings-panel");
   bindPanelScrollbar(el.confirmPanel, "Confirmation scroll position", "confirm-panel");

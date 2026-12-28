@@ -1,6 +1,6 @@
 /* One outer frame: HUD + battle + actions */
 .playfield {
-  /* Preserve the contents; the outer shell can scroll if space is exhausted. */
+  /* Preserve the contents; the document scrolls if space is exhausted. */
   flex: 1 0 auto;
   min-height: auto;
   display: flex;
