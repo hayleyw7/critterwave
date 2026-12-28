@@ -5,7 +5,12 @@
             <span class="mobile-stack-part">Which critter</span> <span class="mobile-stack-part">are you?</span>
           </h2>
           <p class="setup-subtitle" id="setup-subtitle"></p>
-          <div class="emoji-picker" id="hero-picker" role="group" aria-label="Which critter are you?"></div>
+          <div class="emoji-picker-scroll">
+            <div class="emoji-picker retro-scroll-content" id="hero-picker" role="group" aria-label="Which critter are you?"></div>
+            <div class="retro-scrollbar" id="hero-picker-scrollbar" role="scrollbar" aria-label="Critter picker scroll position" aria-controls="hero-picker" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden>
+              <span class="retro-scrollbar-thumb" aria-hidden="true"></span>
+            </div>
+          </div>
         </div>
         <div class="setup-footer">
           <div class="setup-main-row">

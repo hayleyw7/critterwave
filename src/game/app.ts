@@ -31,6 +31,7 @@ import {
   unlockAudio,
 } from "./audio.js";
 import { render } from "./presentation.js";
+import { bindPanelScrollbar, bindRetroScrollbar } from "../ui/retro-scrollbar.js";
 import {
   bindSetupColorPicker,
   buildHeroColorSwatches,
@@ -775,6 +776,14 @@ export async function init(): Promise<void> {
   document.addEventListener("keydown", trapModalTab);
   bindConfirmDialog();
   bindHelpDialog();
+  bindRetroScrollbar(el.gameOverBattleLog, document.getElementById("game-over-log-scrollbar"), el.gameOverLog);
+  bindRetroScrollbar(el.heroPicker, document.getElementById("hero-picker-scrollbar"));
+  bindPanelScrollbar(el.gameShell, "Game scroll position", "game-shell");
+  bindPanelScrollbar(el.helpPanel, "Help scroll position", "help-panel");
+  bindPanelScrollbar(el.settingsPanel, "Settings scroll position", "settings-panel");
+  bindPanelScrollbar(el.confirmPanel, "Confirmation scroll position", "confirm-panel");
+  bindPanelScrollbar(document.querySelector<HTMLElement>(".setup-panel"), "Character setup scroll position", "setup-panel");
+  bindPanelScrollbar(document.querySelector<HTMLElement>(".game-over-panel"), "Results scroll position", "game-over-panel");
   bindCombatTeachPopupDismissal();
   bindActions();
   bindPageExitPersist();

@@ -161,8 +161,6 @@
   --end-log-bg: var(--color-purple-940);
   --end-log-border: var(--panel-edge);
   --end-log-marker: var(--text-dim);
-  --end-log-scrollbar-track: var(--color-purple-990);
-  --end-log-scrollbar-thumb: #7c5cff;
   --crt-line: rgba(0, 0, 0, 0.08);
   --stage-floor-top: var(--color-purple-920);
   --stage-floor-mid: #2d1a50;
@@ -281,8 +279,6 @@ html[data-theme="light"] {
   --end-log-bg: color-mix(in srgb, var(--bg-deep) 54%, var(--panel));
   --end-log-border: var(--panel-edge);
   --end-log-marker: var(--text-dim);
-  --end-log-scrollbar-track: var(--bg-mid);
-  --end-log-scrollbar-thumb: var(--panel-edge);
   --restart-text: var(--teach-popup-text);
   --restart-border: var(--teach-popup-border);
   --restart-bg: color-mix(in srgb, var(--teach-popup-text) 10%, var(--panel));

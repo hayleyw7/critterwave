@@ -133,7 +133,7 @@
   }
 }
 
-@media (max-width: 480px), (max-height: 667px) {
+@media (max-width: 480px), (max-width: 615px) and (pointer: coarse) and (max-height: 667px) {
   .records-bar {
     flex-direction: row;
     flex-wrap: wrap;
@@ -183,7 +183,7 @@
   }
 }
 
-@media (max-height: 667px) {
+@media (max-width: 615px) and (pointer: coarse) and (max-height: 667px) {
   .title {
     font-size: clamp(1.85rem, 6vmin, 2.35rem);
   }
@@ -201,7 +201,7 @@
   }
 }
 
-@media (max-height: 700px) {
+@media (max-width: 615px) and (pointer: coarse) and (max-height: 700px) {
   .records-bar {
     font-size: 0.85rem;
   }
@@ -238,4 +238,27 @@
 }
 @media (max-width: 480px) and (min-height: 760px) {
   .game-shell { padding-bottom: calc(var(--safe-bottom) + var(--space-2) + 16px); }
+}
+
+/* Extra room for the stat labels on the narrowest portrait phones. */
+@media (max-width: 350px) {
+  .hp-wrap {
+    padding-inline: var(--space-1);
+  }
+}
+
+/* On desktop, short windows scroll the page instead of shrinking sections
+   or clipping the game inside a fixed-height shell. */
+@media (min-width: 616px), (hover: hover) and (pointer: fine) {
+  .game-shell {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+/* Embedded stores can disable the frame scrollbar. The complete game scrolls
+   inside the frame instead, without compressing or hiding its controls. */
+html[data-embedded] .game-shell {
+  max-height: 100dvh;
+  overflow-y: auto;
 }
