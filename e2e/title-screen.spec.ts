@@ -453,9 +453,9 @@ test("separate help and settings, radio controls, keyboard focus and responsive 
   await expect(page.getByRole("button", { name: "How to play" })).toBeFocused();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const group = page.getByRole("group", { name: "Motion:" });
-  const on = group.getByRole("radio", { name: "On", exact: true });
-  const off = group.getByRole("radio", { name: "Off", exact: true });
-  const device = group.getByRole("radio", { name: "Device", exact: true });
+  const on = group.getByRole("radio", { name: "Motion On", exact: true });
+  const off = group.getByRole("radio", { name: "Motion Off", exact: true });
+  const device = group.getByRole("radio", { name: "Motion Device", exact: true });
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(page.locator("#settings-panel")).toBeVisible();

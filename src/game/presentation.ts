@@ -2,7 +2,7 @@ import {
   playerLevelForWave,
 } from "../lib/game-logic.js";
 import { stopVictoryCelebration } from "../ui/victory-celebration.js";
-import { renderGameOverBattleLog } from "./battle-log.js";
+import { silenceBattleAnnouncements, renderGameOverBattleLog } from "./battle-log.js";
 import { applyFoeColorTheme, applyHeroColorTheme } from "./colors.js";
 import { el } from "./dom.js";
 import { activateModal, deactivateModal } from "./modal-focus.js";
@@ -30,6 +30,14 @@ export function renderHeroSprite(): void {
   el.playerEmoji.textContent = gameState.player.emoji;
   el.playerEmoji.setAttribute("aria-label", gameState.player.name);
   el.playerName.textContent = gameState.player.name.toUpperCase();
+}
+
+export function focusResults(): void {
+  // Focus the non-interactive heading to prioritize results over queued combat
+  // speech. The dialog alone carries the score description.
+  if (document.activeElement !== el.gameOverTag && !el.gameOver.closest("[inert]")) {
+    el.gameOverTag.focus({ preventScroll: true });
+  }
 }
 
 export function render(): void {
@@ -85,15 +93,20 @@ export function render(): void {
   if (gameState.phase !== "victory") {
     stopVictoryCelebration(el.victoryEmojiLayer);
   }
-  el.gameOver.classList.toggle("hidden", !inEndScreen);
   if (!inEndScreen) deactivateModal(el.gameOver);
   el.gameOver.classList.toggle("game-victory", gameState.phase === "victory");
   el.gameOverTag.textContent = gameState.phase === "victory" ? "YOU WIN!" : "GAME OVER";
   el.restartLabel.textContent = gameState.phase === "victory" ? "Play Again?" : "Try Again?";
   el.gameOverLog.open = false;
   renderGameOverBattleLog();
-  if (inEndScreen && activateModal(el.gameOver)) {
-    el.gameOverTag.focus({ preventScroll: true });
+  if (inEndScreen) {
+    // Stop pending combat status updates before exposing the fully populated dialog.
+    silenceBattleAnnouncements();
+    el.gameOver.classList.remove("hidden");
+    const opened = activateModal(el.gameOver);
+    if (opened && !document.body.classList.contains("is-booting")) focusResults();
+  } else {
+    el.gameOver.classList.add("hidden");
   }
   el.actions.classList.toggle("hidden", inEndScreen);
   const runBtn = el.runBtn as HTMLButtonElement;

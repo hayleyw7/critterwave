@@ -81,7 +81,7 @@ html[data-title-seen] .title-screen,
 }
 
 .title-screen button:hover { color: #fde047; --play-rest-color: #fde047; }
-.title-screen button:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
+.title-screen button:focus-visible { outline: 2px solid #fff7ff; outline-offset: 2px; }
 
 html:not([data-reduced-motion]) .title-screen button { animation: play-glow var(--tutorial-pulse); }
 

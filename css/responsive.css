@@ -262,3 +262,113 @@ html[data-embedded] .game-shell {
   max-height: 100dvh;
   overflow-y: auto;
 }
+
+/* Honor the device's contrast preferences without changing the normal themes. */
+@media (forced-colors: none) {
+  html[data-theme][data-high-contrast] {
+    --text-dim: var(--text);
+    --records-label: var(--text);
+    --cmd-border: var(--text);
+    --meta-btn-border: var(--text);
+  }
+
+  html[data-high-contrast] .xp-bar,
+  html[data-high-contrast] .retro-scrollbar {
+    outline: 1px solid var(--text);
+  }
+
+  html[data-high-contrast] .hp-bar,
+  html[data-high-contrast] .hype-bar {
+    outline: 1px solid currentColor;
+  }
+
+  html[data-high-contrast] .hp-bar.hp-low {
+    outline-width: 2px;
+  }
+
+  html[data-high-contrast] .emoji-sprite {
+    filter: none;
+  }
+}
+
+/* System high-contrast palettes can remove gradients and box shadows. Keep
+   meaningful shapes, fills, and selected states using the system colors. */
+@media (forced-colors: active) {
+  html[data-theme] {
+    --focus-ring: Highlight;
+    --hp-teach-outline: Highlight;
+    --hp-teach-glow: Highlight;
+    --hp-teach-reduced-glow: Highlight;
+  }
+
+  html[data-theme] .xp-bar,
+  html[data-theme] :is(.hero-status, .enemy-status) :is(.hp-bar, .hype-bar) {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    filter: none;
+  }
+
+  html[data-theme] :is(.hp-fill, .hype-fill, .xp-fill) {
+    forced-color-adjust: none;
+    background: CanvasText;
+    filter: none;
+  }
+
+  #xp-fill {
+    background: CanvasText !important; /* The normal palette is an inline style. */
+  }
+
+  .hp-fill::after {
+    display: none;
+  }
+
+  .hp-bar.hp-low,
+  .hype-stat-wrap.hype-maxed .hype-bar {
+    outline: 2px dashed Highlight;
+    outline-offset: 1px;
+  }
+
+  .emoji-sprite {
+    filter: none;
+  }
+
+  .retro-scrollbar {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+
+  .retro-scrollbar-thumb {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .emoji-pick.selected {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border: 2px solid HighlightText;
+    outline: 2px solid Highlight;
+  }
+
+  .setup-color-swatch,
+  .setup-color-toggle-swatch {
+    /* Color is the content of these swatches, not the surrounding interface. */
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
+
+  .setup-color-swatch.selected {
+    outline: 2px dashed Highlight;
+    outline-offset: 2px;
+  }
+
+  .emoji-pick:focus-visible,
+  .setup-color-swatch:focus-visible,
+  .title-screen button:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: -3px;
+  }
+}

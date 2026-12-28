@@ -13,6 +13,7 @@ export function appendBattleLine(
   const span = document.createElement("span");
   span.className = `battle-line battle-${kind}`;
   span.textContent = text;
+  if (parent.lastChild) parent.appendChild(document.createTextNode(" "));
   parent.appendChild(span);
   return span;
 }

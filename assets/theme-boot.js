@@ -37,6 +37,36 @@
     }
     syncMotion();
   });
+  // Resolve contrast before first paint, just like motion. Forced colors
+  // remain controlled by the system and are never disabled by this preference.
+  var contrastKey = "critterwave-contrast";
+  var contrastChoice = "device";
+  var deviceContrast = window.matchMedia("(prefers-contrast: more)");
+  try {
+    var savedContrast = localStorage.getItem(contrastKey);
+    if (savedContrast === "on" || savedContrast === "off") contrastChoice = savedContrast;
+  } catch (_error) { /* Use the device setting. */ }
+  function syncContrast() {
+    document.documentElement.toggleAttribute("data-high-contrast",
+      contrastChoice === "on" || (contrastChoice === "device" && deviceContrast.matches));
+  }
+  syncContrast();
+  deviceContrast.addEventListener("change", syncContrast);
+  document.addEventListener("DOMContentLoaded", function () {
+    var selected = document.querySelector('input[name="game-contrast"][value="' + contrastChoice + '"]');
+    if (selected) selected.checked = true;
+  });
+  document.addEventListener("change", function (event) {
+    var target = event.target;
+    if (!(target instanceof HTMLInputElement) || target.name !== "game-contrast" || !target.checked) return;
+    if (target.value !== "on" && target.value !== "off" && target.value !== "device") return;
+    contrastChoice = target.value;
+    try {
+      if (contrastChoice === "device") localStorage.removeItem(contrastKey);
+      else localStorage.setItem(contrastKey, contrastChoice);
+    } catch (_error) { /* The preference still applies to this page. */ }
+    syncContrast();
+  });
   try {
     if (localStorage.getItem("critterwave-intro-seen") === "1") {
       document.documentElement.setAttribute("data-title-seen", "");

@@ -3,6 +3,7 @@ export const COLOR_THEMES = [
     id: "green",
     label: "Green",
     accent: "#4ade80",
+    xpLight: "#007d43",
     hypeText: "#86efac",
     dark: "#166534",
     plateText: "#dcfce7",
@@ -16,6 +17,7 @@ export const COLOR_THEMES = [
     id: "amber",
     label: "Gold",
     accent: "#facc15",
+    xpLight: "#8a6600",
     hypeText: "#fde047",
     dark: "#854d0e",
     plateText: "#fef9c3",
@@ -29,6 +31,7 @@ export const COLOR_THEMES = [
     id: "rose",
     label: "Rose",
     accent: "#fb7185",
+    xpLight: "#bd3264",
     hypeText: "#fda4af",
     dark: "#881337",
     plateText: "#ffe4e6",
@@ -42,6 +45,7 @@ export const COLOR_THEMES = [
     id: "sky",
     label: "Sky",
     accent: "#38bdf8",
+    xpLight: "#0078ad",
     hypeText: "#7dd3fc",
     dark: "#0c4a6e",
     plateText: "#e0f2fe",
@@ -55,6 +59,7 @@ export const COLOR_THEMES = [
     id: "coral",
     label: "Coral",
     accent: "#fb923c",
+    xpLight: "#ad5100",
     hypeText: "#fdba74",
     dark: "#9a3412",
     plateText: "#ffedd5",
@@ -68,6 +73,7 @@ export const COLOR_THEMES = [
     id: "fuchsia",
     label: "Pink",
     accent: "#f06ec8",
+    xpLight: "#a61b85",
     hypeText: "#f9a8d4",
     dark: "#9d2466",
     plateText: "#fce7f3",
@@ -91,6 +97,7 @@ export type ColorThemeDefinition = (typeof COLOR_THEMES)[number];
 
 export type ColorThemeSurfaces = {
   accent: string;
+  xpFill: string;
   hypeText: string;
   dark: string;
   panelBg: string;
@@ -128,6 +135,7 @@ export function colorThemeSurfaces(
   if (mode === "dark") {
     return {
       accent: theme.accent,
+      xpFill: theme.accent,
       hypeText: theme.hypeText,
       dark: theme.dark,
       panelBg: theme.panelBg,
@@ -141,6 +149,7 @@ export function colorThemeSurfaces(
 
   return {
     accent: theme.accent,
+    xpFill: theme.xpLight,
     hypeText: theme.id === "fuchsia" ? "#90205c" : theme.dark,
     dark: theme.dark,
     panelBg: `color-mix(in srgb, ${theme.accent} 14%, var(--panel))`,

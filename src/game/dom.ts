@@ -38,6 +38,7 @@ export const el = {
   foeHpText: document.getElementById("foe-hp-text")!,
   turnLabel: document.getElementById("turn-label")!,
   battleText: document.getElementById("battle-text")!,
+  battleAnnouncement: document.getElementById("battle-announcement")!,
   actions: document.getElementById("actions")!,
   healBtn:
     document.getElementById("cmd-heal") ??

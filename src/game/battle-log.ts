@@ -90,16 +90,79 @@ export function renderGameOverBattleLog(): void {
   }
 }
 
+const ANNOUNCEMENT_QUIET_MS = 850;
+const ANNOUNCEMENT_MIN_GAP_MS = 3500;
+let announcementTimer: number | undefined;
+let nextAnnouncementAt = 0;
+
+export function cancelPendingBattleAnnouncement(): void {
+  if (announcementTimer !== undefined) window.clearTimeout(announcementTimer);
+  announcementTimer = undefined;
+}
+
+export function clearBattleAnnouncement(): void {
+  cancelPendingBattleAnnouncement();
+  if (el.battleAnnouncement.textContent) el.battleAnnouncement.textContent = "";
+}
+
+export function silenceBattleAnnouncements(): void {
+  // Disable the live region before clearing it, so terminal changes cannot
+  // publish additional combat messages. Already dispatched speech belongs to
+  // the screen reader and cannot be reliably cancelled from the web page.
+  el.battleAnnouncement.setAttribute("aria-live", "off");
+  el.battleAnnouncement.setAttribute("aria-hidden", "true");
+  clearBattleAnnouncement();
+}
+
+export function resetBattleAnnouncements(): void {
+  clearBattleAnnouncement();
+  el.battleAnnouncement.removeAttribute("aria-hidden");
+  el.battleAnnouncement.setAttribute("aria-live", "polite");
+  nextAnnouncementAt = 0;
+}
+
+export function announceBattleLines(lines: readonly { text: string }[]): void {
+  cancelPendingBattleAnnouncement();
+  if (gameState.phase !== "combat" || gameState.player.hp <= 0) {
+    silenceBattleAnnouncements();
+    return;
+  }
+  const message = lines.map(({ text }) => text.trim()).filter(Boolean)
+    .map((text, index, parts) => index < parts.length - 1 && !/[.!?,;:]$/.test(text) ? text + "." : text)
+    .join(" ");
+  if (!message) return;
+
+  // Live regions cannot cancel speech that TalkBack has already queued.
+  // Wait for a brief pause, then publish only the latest result and pace
+  // announcements to avoid generating a queue while the player acts rapidly.
+  const delay = Math.max(ANNOUNCEMENT_QUIET_MS, nextAnnouncementAt - Date.now());
+  announcementTimer = window.setTimeout(() => {
+    announcementTimer = undefined;
+    if (gameState.phase !== "combat" || gameState.player.hp <= 0 || el.battleAnnouncement.closest("[inert]") || el.battleAnnouncement.getAttribute("aria-hidden") === "true") return;
+    el.battleAnnouncement.replaceChildren(document.createTextNode(message));
+    const words = message.split(/\s+/).length;
+    nextAnnouncementAt = Date.now() + Math.max(ANNOUNCEMENT_MIN_GAP_MS, words * 400);
+  }, delay);
+}
+
+export function showBattleLines(lines: BattleLogEntry["lines"]): void {
+  setBattleLines(el.battleText, lines);
+  announceBattleLines(lines);
+}
+
 export function logLine(
   text: string,
   kind: "info" | "player" | "foe" | "win" | "lose" = "info",
   action?: BattleActionLabel,
   turnOverride = gameState.turn,
-  historyText = text
+  historyText = text,
+  announce = true
 ): void {
   rememberBattleLogEntry([{ text: historyText, kind }], action, undefined, turnOverride);
   el.battleText.textContent = text;
   el.battleText.className = `battle-text battle-${kind}`;
+  if (announce) announceBattleLines([{ text: historyText }]);
+  else clearBattleAnnouncement();
   revealBattleLog();
 }
 
@@ -135,7 +198,7 @@ export function logBattleLines(
   turnOverride = gameState.turn
 ): void {
   rememberBattleLogEntry([primary, secondary], action, undefined, turnOverride);
-  setBattleLines(el.battleText, [primary, secondary]);
+  showBattleLines([primary, secondary]);
   revealBattleLog();
 }
 
@@ -175,7 +238,7 @@ export function logDanceLines(
     },
   ];
   rememberBattleLogEntry(lines, "Dance", undefined, opts.turnOverride ?? gameState.turn);
-  setBattleLines(el.battleText, lines);
+  showBattleLines(lines);
   revealBattleLog();
 }
 
@@ -185,6 +248,7 @@ export function revealBattleLog(): void {
 
 export function clearLog(): void {
   resetBattleLogHistory();
+  resetBattleAnnouncements();
   el.battleText.textContent = "What will you do?";
   el.battleText.className = "battle-text battle-info";
 }

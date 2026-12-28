@@ -92,5 +92,5 @@ export function applyHeroColorTheme(theme: HeroColorTheme): void {
     "--battle-hero-text",
     gameState.currentColorMode === "dark" ? colors.accent : colors.plateText
   );
-  el.xpFill.style.background = colors.accent;
+  el.xpFill.style.background = colors.xpFill;
 }
