@@ -242,9 +242,13 @@
     outline-offset: 2px;
   }
 
-  html[data-theme][data-high-contrast] .level-up-pop {
+  html[data-theme][data-high-contrast] :is(.level-up-pop, .damage-pop, .damage-pop.heal-pop, .damage-pop.hype-pop) {
     color: var(--text);
-    text-shadow: 2px 2px 0 var(--panel);
+    text-shadow: 2px 2px 0 var(--panel), 0 0 8px var(--hype-flash-color);
+  }
+
+  html[data-theme][data-high-contrast] :is(.hit-mark, .heal-mark, .victory-emoji) {
+    filter: none;
   }
 
   html[data-theme][data-high-contrast] .battle-stage.stage-flash-gold::after {

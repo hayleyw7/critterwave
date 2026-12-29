@@ -637,6 +637,17 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.locator("#player-hp-fill")).toHaveCSS("background-color", foreground);
     await expect(page.locator("#xp-fill")).toHaveCSS("background-color", foreground);
     await expect(player.locator(".hype-bar")).toHaveCSS("outline-color", foreground);
+    const popColors = await page.evaluate(() => {
+      const pop = document.createElement("span");
+      pop.className = "damage-pop hype-pop";
+      document.body.append(pop);
+      const style = getComputedStyle(pop);
+      const colors = { color: style.color, shadow: style.textShadow };
+      pop.remove();
+      return colors;
+    });
+    expect(popColors.color).toBe(foreground);
+    expect(popColors.shadow).not.toContain("250, 204, 21");
     await expect(page.locator(".emoji-sprite").first()).toHaveCSS("filter", "none");
     await player.locator(".hp-bar").evaluate(el => el.classList.add("hp-low"));
     await expect(player.locator(".hp-bar")).toHaveCSS("outline-style", "dashed");
