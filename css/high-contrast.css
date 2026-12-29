@@ -1,0 +1,261 @@
+/* A deliberately monochrome interface, independent of Light/Dark and the
+   browser's own forced-colors palette. Color swatches and critter art remain
+   colorful because they are content rather than ordinary interface controls. */
+@media (forced-colors: none) {
+  html[data-theme="light"][data-high-contrast] {
+    --hc-background: #fff;
+    --hc-foreground: #000;
+    --hc-hover: #e8e8e8;
+    --hc-stage: #f5f5f5;
+  }
+
+  html[data-theme="dark"][data-high-contrast] {
+    --hc-background: #000;
+    --hc-foreground: #fff;
+    --hc-hover: #262626;
+    --hc-stage: #111;
+  }
+
+  html[data-theme][data-high-contrast] {
+    --bg-deep: var(--hc-background);
+    --bg-mid: var(--hc-background);
+    --panel: var(--hc-background);
+    --panel-edge: var(--hc-foreground);
+    --panel-light: var(--hc-foreground);
+    --text: var(--hc-foreground);
+    --text-dim: var(--text);
+    --hero: var(--text);
+    --hero-dark: var(--text);
+    --enemy: var(--text);
+    --enemy-dark: var(--text);
+    --hp-bg: var(--panel);
+    --danger: var(--text);
+    --highlight: var(--text);
+    --gold: var(--text);
+    --dialog: var(--panel);
+    --cmd-bg: var(--panel);
+    --cmd-hover: var(--hc-hover);
+    --cmd-border: var(--text);
+    --scrollbar-track: var(--panel);
+    --scrollbar-thumb: var(--text);
+    --scrollbar-thumb-hover: var(--text);
+    --scrollbar-border: var(--text);
+    --battle-text: var(--text);
+    --battle-hero-text: var(--text);
+    --battle-foe-text: var(--text);
+    --records-label: var(--text);
+    --records-value: var(--text);
+    --heading-accent: var(--text);
+    --confirm-ok-text: var(--text);
+    --confirm-danger-title-text: var(--text);
+    --confirm-danger-ok-text: var(--text);
+    --new-run-text: var(--text);
+    --new-run-border: var(--text);
+    --new-run-hover-text: var(--text);
+    --new-run-hover-bg: var(--hc-hover);
+    --setup-start-text: var(--text);
+    --setup-start-border: var(--text);
+    --setup-select-border: var(--text);
+    --setup-select-ring: var(--text);
+    --setup-select-bg: var(--hc-hover);
+    --setup-select-bg-hover: var(--hc-hover);
+    --setup-select-bg-ready: var(--hc-hover);
+    --setup-start-fill: var(--panel);
+    --setup-start-fill-hover: var(--hc-hover);
+    --setup-start-fill-ready: var(--hc-hover);
+    --setup-select-glow: var(--text);
+    --setup-hint-error: var(--text);
+    --setup-control-border: var(--text);
+    --setup-control-border-focus: var(--text);
+    --title-shadow-color: transparent;
+    --title-shadow-glow: transparent;
+    --title-screen-background: var(--panel);
+    --cmd-attack-text: var(--text);
+    --cmd-heal-text: var(--text);
+    --cmd-dance-text: var(--text);
+    --cmd-run-text: var(--text);
+    --confirm-danger-text: var(--text);
+    --confirm-danger-shadow: var(--panel);
+    --meta-danger-hover-text: var(--text);
+    --meta-danger-hover-bg: var(--hc-hover);
+    --meta-btn-bg: var(--panel);
+    --meta-btn-border: var(--text);
+    --meta-btn-hover-bg: var(--hc-hover);
+    --teach-popup-text: var(--text);
+    --teach-popup-border: var(--text);
+    --teach-popup-bg: var(--panel);
+    --teach-popup-shadow: none;
+    --restart-text: var(--text);
+    --restart-border: var(--text);
+    --restart-bg: var(--panel);
+    --hint-flash-border: var(--text);
+    --hint-flash-bg: var(--hc-hover);
+    --hint-flash-glow: color-mix(in srgb, var(--text) 25%, transparent);
+    --hint-flash-glow-peak: color-mix(in srgb, var(--text) 55%, transparent);
+    --hint-flash-text: var(--text);
+    --hint-flash-heal-text: var(--text);
+    --hint-flash-dance-text: var(--text);
+    --tutorial-glow-rest: var(--hint-flash-glow);
+    --tutorial-glow-peak: var(--hint-flash-glow-peak);
+    --action-tutorial-glow-rest: var(--tutorial-glow-rest);
+    --action-tutorial-glow-peak: var(--tutorial-glow-peak);
+    --hype-maxed-text: var(--text);
+    --hype-flash-color: var(--hint-flash-glow-peak);
+    --hype-maxed-glow: 0 0 8px var(--hype-flash-color);
+    --hp-teach-outline: var(--text);
+    --hp-teach-glow: var(--hype-flash-color);
+    --hp-teach-reduced-glow: var(--hype-flash-color);
+    --focus-ring: var(--text);
+    --hp-inset-shadow: var(--text);
+    --hp-bar-depth: none;
+    --sprite-shadow: transparent;
+    --records-divider: var(--text);
+    --starfield-ellipse: var(--panel);
+    --damage-shadow: var(--panel);
+    --damage-pop-text: var(--text);
+    --heal-pop-text: var(--text);
+    --game-over-accent: var(--text);
+    --victory-accent: var(--text);
+    --victory-title-shadow: none;
+    --end-log-summary-text: var(--text);
+    --end-log-bg: var(--panel);
+    --end-log-border: var(--text);
+    --end-log-marker: var(--text);
+    --crt-line: transparent;
+    --stage-floor-top: var(--hc-stage);
+    --stage-floor-mid: var(--hc-stage);
+    --stage-floor-bottom: var(--hc-stage);
+    --stage-floor-shadow-mid: var(--hc-stage);
+    --stage-floor-shadow-deep: var(--hc-stage);
+    --stage-vignette-color: transparent;
+    --meter-track-bg: var(--panel);
+    --hype-track-bg: var(--panel);
+    --hype-track-border: var(--text);
+    --vs-badge-text: var(--text);
+    --vs-badge-shadow: var(--panel);
+  }
+
+  html[data-theme][data-high-contrast] body::before,
+  html[data-theme][data-high-contrast] .crt-overlay {
+    display: none;
+  }
+
+  html[data-theme][data-high-contrast] :is(.title, .title-screen h1, .title-screen-credit, .title-screen button, #loading-critters, #loading-arena, .portrait-notice) {
+    color: var(--text);
+    text-shadow: none;
+  }
+
+  html[data-theme][data-high-contrast] .title-screen button {
+    animation-name: none;
+    border: 2px solid var(--text);
+  }
+
+  html[data-theme][data-high-contrast] .title-screen button:focus-visible {
+    outline-color: var(--text);
+  }
+
+  html[data-theme][data-high-contrast] :is(.help-panel, .confirm-panel, .game-over-panel, .setup-color-popup, .meta-menu) {
+    box-shadow: none;
+  }
+
+  /* Card palettes and XP color are assigned inline from stored preferences.
+     Override their visual presentation only, without changing those choices. */
+  html[data-theme][data-high-contrast] :is(.game-shell, .hero-status) {
+    --hero: var(--text) !important;
+    --hero-dark: var(--text) !important;
+    --hero-panel-bg: var(--panel) !important;
+    --hero-plate-bg: var(--panel) !important;
+    --hero-plate-text: var(--text) !important;
+    --hero-hp-wrap-bg: var(--panel) !important;
+    --hero-divider: var(--text) !important;
+    --hero-hype-text: var(--text) !important;
+    --battle-hero-text: var(--text) !important;
+  }
+
+  html[data-theme][data-high-contrast] :is(.game-shell, .enemy-status) {
+    --foe-accent: var(--text) !important;
+    --foe-accent-dark: var(--text) !important;
+    --foe-panel-bg: var(--panel) !important;
+    --foe-plate-bg: var(--panel) !important;
+    --foe-plate-text: var(--text) !important;
+    --foe-hp-wrap-bg: var(--panel) !important;
+    --foe-buff-bg: var(--panel) !important;
+    --foe-divider: var(--text) !important;
+    --foe-hype-text: var(--text) !important;
+    --battle-foe-text: var(--text) !important;
+  }
+
+  html[data-theme][data-high-contrast] .status-panel > .name-plate {
+    background: var(--text);
+    color: var(--panel);
+  }
+
+  html[data-theme][data-high-contrast] :is(.game-over-log-entry .battle-foe, .game-over-log-entry .battle-player) {
+    color: var(--text);
+  }
+
+  html[data-theme][data-high-contrast] :is(.hero-status, .enemy-status) :is(.hp-bar, .hype-bar) {
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--text);
+    outline: 1px solid var(--text);
+  }
+
+  html[data-theme][data-high-contrast] :is(.hp-fill, .hype-fill) {
+    background: var(--text);
+  }
+
+  html[data-theme][data-high-contrast] .hp-fill::after {
+    display: none;
+  }
+
+  html[data-theme][data-high-contrast] #xp-fill {
+    background: var(--text) !important;
+  }
+
+  html[data-theme][data-high-contrast] :is(.xp-bar, .retro-scrollbar) {
+    outline: 1px solid var(--text);
+  }
+
+  /* A dashed outline indicates danger at low health without relying on color. */
+  html[data-theme][data-high-contrast] :is(.hero-status, .enemy-status) .hp-bar.hp-low {
+    outline: 2px dashed var(--text);
+    outline-offset: 2px;
+  }
+
+  html[data-theme][data-high-contrast] .hype-stat-wrap.hype-maxed .hype-bar {
+    box-shadow: 0 0 8px 2px var(--hype-flash-color);
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+    filter: none;
+  }
+
+  html[data-theme][data-high-contrast] .hype-stat-wrap.hype-maxed .hype-stat {
+    text-decoration: underline;
+  }
+
+  html[data-theme][data-high-contrast] .emoji-sprite {
+    filter: none;
+  }
+
+  html[data-theme][data-high-contrast] :is(.emoji-pick.selected, .setup-color-swatch.selected) {
+    outline: 2px dashed var(--text);
+    outline-offset: 2px;
+  }
+
+  html[data-theme][data-high-contrast] :is(.level-up-pop, .damage-pop, .damage-pop.heal-pop, .damage-pop.hype-pop) {
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--panel), 0 0 8px var(--hype-flash-color);
+  }
+
+  html[data-theme][data-high-contrast] :is(.hit-mark, .heal-mark, .victory-emoji) {
+    filter: none;
+  }
+
+  html[data-theme][data-high-contrast] .battle-stage.stage-flash-gold::after {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+
+  html[data-theme][data-high-contrast] .battle-stage.stage-death-vignette .stage-vignette {
+    animation-name: none;
+  }
+}

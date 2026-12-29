@@ -18,6 +18,7 @@ export const CSS_MODULE_FILES = [
   "utilities.css",
   "animations.css",
   "responsive.css",
+  "high-contrast.css",
 ] as const;
 
 export function readCssModule(name: (typeof CSS_MODULE_FILES)[number]): string {

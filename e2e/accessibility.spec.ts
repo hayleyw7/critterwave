@@ -612,3 +612,50 @@ for (const mode of ["light", "dark"] as const) {
     expect(tutorialBorder).toBe(mode === "light" ? "rgb(99, 38, 169)" : "rgb(253, 224, 71)");
   });
 }
+
+for (const theme of ["light", "dark"] as const) {
+  test(`monochrome contrast uses a readable ${theme} palette and restores normal colors`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme, contrast: "no-preference", forcedColors: "none", reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await startFreshRun(page, { name: "Moonberry" });
+    const foreground = theme === "light" ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
+    const background = theme === "light" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
+    const player = page.locator("#player-panel");
+    const attack = page.getByRole("button", { name: "Attack", exact: true });
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("radio", { name: `Theme ${theme === "light" ? "Light" : "Dark"}` }).check();
+    const normal = await player.evaluate(el => getComputedStyle(el).borderTopColor);
+    await page.getByRole("radio", { name: "Contrast On" }).check();
+    await expect(page.locator(".settings-panel")).toHaveCSS("background-color", background);
+    await expect(page.locator(".settings-panel")).toHaveCSS("color", foreground);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("body")).toHaveCSS("background-color", background);
+    await expect(attack).toHaveCSS("color", foreground);
+    await expect(player).toHaveCSS("border-top-color", foreground);
+    await expect(player.locator(".name-plate")).toHaveCSS("background-color", foreground);
+    await expect(player.locator(".name-plate")).toHaveCSS("color", background);
+    await expect(page.locator("#player-hp-fill")).toHaveCSS("background-color", foreground);
+    await expect(page.locator("#xp-fill")).toHaveCSS("background-color", foreground);
+    await expect(player.locator(".hype-bar")).toHaveCSS("outline-color", foreground);
+    const popColors = await page.evaluate(() => {
+      const pop = document.createElement("span");
+      pop.className = "damage-pop hype-pop";
+      document.body.append(pop);
+      const style = getComputedStyle(pop);
+      const colors = { color: style.color, shadow: style.textShadow };
+      pop.remove();
+      return colors;
+    });
+    expect(popColors.color).toBe(foreground);
+    expect(popColors.shadow).not.toContain("250, 204, 21");
+    await expect(page.locator(".emoji-sprite").first()).toHaveCSS("filter", "none");
+    await player.locator(".hp-bar").evaluate(el => el.classList.add("hp-low"));
+    await expect(player.locator(".hp-bar")).toHaveCSS("outline-style", "dashed");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-high-contrast", "");
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("radio", { name: "Contrast Off" }).check();
+    await page.keyboard.press("Escape");
+    await expect(player).toHaveCSS("border-top-color", normal);
+  });
+}

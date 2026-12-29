@@ -37,7 +37,7 @@ A tiny browser RPG: pick a critter hero, fight alliterative foes, heal, dance, a
 
 - **Theme:** Light, Dark, or Device.
 - **Motion:** On, Off, or Device. Steady feedback replaces flashing animations when motion is off.
-- **High contrast:** On, Off, or Device. System forced-colors palettes are respected automatically.
+- **High contrast:** Black-and-white interface in Light or Dark, with On, Off, or Device controls. System forced-colors palettes are respected automatically.
 - **Audio:** Adjust or mute music and sound effects independently.
 - **Screen readers:** Labeled controls, selection states, HP, HYPE, and XP progress indicators, low-health warnings, paced combat announcements, and an expandable battle log. Rapid actions coalesce into the latest result rather than queueing every turn.
 - **Keyboard:** Tab and Shift+Tab navigation, visible focus indicators, arrow-key selection, and focus containment within dialogs.
@@ -75,7 +75,7 @@ Highlighted buttons pulse twice, then keep a steady outline (purple in light mod
 | **Best / Wins** | Highest number of waves cleared until your first win, then the number of runs completed by defeating all 30 waves. |
 | **Runs Played** | How many runs you’ve finished (game over or victory). |
 | **Settings: Theme** | Light, Dark, or Device switches palette (including foe card accents), `theme-color`, and PWA manifest. The choice persists in this browser. |
-| **Settings: Contrast** | On strengthens contrast in the active theme, Off keeps its normal appearance, and Device follows the browser preference. System forced colors are respected in every setting. |
+| **Settings: Contrast** | On uses a black-and-white interface in the active theme, Off keeps its normal appearance, and Device follows the browser preference. System forced colors are respected in every setting. |
 | **Settings: Audio** | Sets music and sound effects independently to High, Low, or Off. The choice persists in this browser. |
 | **Mute sound** | Silences both channels immediately, showing Off for both in Settings; unmuting restores their prior levels. |
 | **How to Play** | Stats, actions, feedback & questions, more from Bunhouse Labs, and the privacy policy. |
