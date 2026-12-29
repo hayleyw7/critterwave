@@ -247,34 +247,6 @@
   }
 }
 
-/* Honor the device's contrast preferences without changing the normal themes. */
-@media (forced-colors: none) {
-  html[data-theme][data-high-contrast] {
-    --text-dim: var(--text);
-    --records-label: var(--text);
-    --cmd-border: var(--text);
-    --meta-btn-border: var(--text);
-  }
-
-  html[data-high-contrast] .xp-bar,
-  html[data-high-contrast] .retro-scrollbar {
-    outline: 1px solid var(--text);
-  }
-
-  html[data-high-contrast] .hp-bar,
-  html[data-high-contrast] .hype-bar {
-    outline: 1px solid currentColor;
-  }
-
-  html[data-high-contrast] .hp-bar.hp-low {
-    outline-width: 2px;
-  }
-
-  html[data-high-contrast] .emoji-sprite {
-    filter: none;
-  }
-}
-
 /* System high-contrast palettes can remove gradients and box shadows. Keep
    meaningful shapes, fills, and selected states using the system colors. */
 @media (forced-colors: active) {
